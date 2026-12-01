@@ -18,6 +18,27 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
+
+*Pre-registered 2026-12-01, before any result was computed. Follow-up declared in the experiment below.*
+
+* **Motivation:** res_demand bias −1.9 GW (summer −2.7 GW, Fri 12/16 h −3.5 GW), demand summer −0.5 GW,
+  coming from the weather regressors. Suspected cause: one constant solar coefficient over two years of
+  training while installed PV grows, so the current solar effect is underestimated. Anchoring on the
+  lag day (experiment below) removed the bias but added noise.
+* **Hypothesis:** PV output ≈ capacity(t) × radiation. Adding the interaction
+  `solar × (t − t_target) / 365.25` (years relative to the target day, so the solar coefficient is
+  the one *at* the target day and the term is 0 for the forecast) lets the solar effect grow linearly
+  over the training window and lowers the quantile score of res_demand (and demand).
+* **Only change:** `cfg["energy_solar_trend"] = True` (one extra regressor for both targets; delta off;
+  everything else as in `main`).
+* **Reference:** current energy model (`model` row of `main`), same origins.
+* **Design and acceptance rule:** as in the experiment below (52 Wednesdays, paired, 4-week block
+  bootstrap; per target: gain > 0 with CI lower bound > 0, 95 % coverage not worse by > 3 pp, gain
+  positive in both halves). Bias by season/horizon is a diagnostic only.
+* **Known risk:** solar is near zero in winter evenings, so the term is identified mainly from summer
+  middays; at 20 h it is mostly noise (one parameter more on ~100 rows).
+
 ## Experiment: energy weather regressors as change against the lag day (branch `exp/daniel/energy-nwp-delta`)
 
 *Pre-registered 2026-12-01, before any result was computed.*
