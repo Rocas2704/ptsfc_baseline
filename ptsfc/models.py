@@ -39,7 +39,7 @@ import pandas as pd
 
 from config import HORIZONS, QCOLS, QUANTILES
 from .data_nwp import nwp_at
-from .utils import is_special_day, ols_quantiles, ols_table, wday_u
+from .utils import is_special_day, ols_quantiles, ols_table, qr_quantiles, wday_u
 
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
@@ -86,11 +86,13 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
 
     tables = {}                                         # coefficient tables, keyed by specification
 
-    def fit(X, x_new, names, spec, min_rows=3):
+    def fit(X, x_new, names, spec, min_rows=3, qr=False):
         use = ~np.isnan(x_new)                          # guard: drop a regressor if its value is missing
         ok = ~np.isnan(y) & ~np.isnan(X[:, use]).any(axis=1)
         if ok.sum() < min_rows:
             return None
+        if qr:                                          # quantile regression: one fit per quantile level
+            return qr_quantiles(X[ok][:, use], y[ok], x_new[use])
         if coefs is not None:
             tables[spec] = ols_table(X[ok][:, use], y[ok], [n for n, u in zip(names, use) if u])
         return ols_quantiles(X[ok][:, use], y[ok], x_new[use], spread=cfg["energy_spread"][col],
@@ -101,22 +103,35 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
 
     # v2: add the weather forecast for the target hour (same lead day in training and in real time)
     q_nwp = None
+    spec_used = (X, x_new, lag_names, 3)                # regressors of the submitted OLS model (reused by QR)
     feats = cfg["energy_nwp_features"][col] if cfg["energy_use_nwp"] and Ne is not None else []
     if feats:
         k = lead_day(fd, td, cfg)
         Z = np.column_stack([nwp_at(Ne, f, k, slot_utc(dates, hour)) for f in feats])
         z_new = np.array([nwp_at(Ne, f, k, slot_utc([td], hour), live=live)[0] for f in feats])
         if not np.isnan(z_new).all():
-            q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + [f"nwp_{f}" for f in feats],
-                        "lags+nwp", min_rows=MIN_ROWS)
+            XZ, xz_new = np.column_stack([X, Z]), np.concatenate([x_new, z_new])
+            q_nwp = fit(XZ, xz_new, lag_names + [f"nwp_{f}" for f in feats], "lags+nwp", min_rows=MIN_ROWS)
+            if q_nwp is not None:
+                spec_used = (XZ, xz_new, None, MIN_ROWS)
+    q_ols = q_lag if q_nwp is None else q_nwp
+
+    # Quantile regression with the same regressors as the OLS model
+    q_qr = None
+    if cfg.get("qr_enabled", False) and q_ols is not None:
+        Xq, xq_new, _, min_rows = spec_used
+        q_qr = fit(Xq, xq_new, None, "qr", min_rows=min_rows, qr=True)
+    submit_qr = q_qr is not None and cfg.get("qr_submit", {}).get(col, False)
 
     # Course benchmark: empirical quantiles of the last 20 values of the same weekday and hour
     hist = V[(V.index <= lcd) & (wday_u(V.index) == wday_u(td))].dropna()
     bench = np.quantile(hist.tail(20), QUANTILES)
 
     meta = dict(target=col, horizon=horizon, target_time=f"{td:%Y-%m-%d} {hour:02d}:00", obs=V.get(td, np.nan))
-    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_lag if q_nwp is None else q_nwp))),
+    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_qr if submit_qr else q_ols))),
             dict(meta, model="benchmark", **dict(zip(QCOLS, bench)))]
+    if q_qr is not None:                                # the variant that is NOT submitted, for comparison
+        rows.append(dict(meta, model="ols" if submit_qr else "qr", **dict(zip(QCOLS, q_ols if submit_qr else q_qr))))
     if q_nwp is not None:                               # v1 model, only for comparison
         rows.append(dict(meta, model="lagonly", **dict(zip(QCOLS, q_lag))))
     if coefs is not None:
@@ -161,8 +176,11 @@ def enhanced_variant(var, cfg):
     return v
 
 
-def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None):
-    """Enhanced lag regression (see module docstring). Returns the quantiles, or None if not possible."""
+def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None, qr=False):
+    """
+    Enhanced lag regression (see module docstring). Returns the quantiles, or None if not possible.
+    qr=True: quantile regression on the same regressors and training rows instead of OLS + residuals.
+    """
     variant = enhanced_variant(var, cfg)
     s = W[var]
     k0 = int(np.ceil((T - t0) / H / 24))                # first same clock hour observed before t0
@@ -190,6 +208,10 @@ def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None):
     ok = np.isfinite(y) & np.isfinite(X).all(axis=1)
     if not np.isfinite(x_new).all() or ok.sum() < ENH_MIN_ROWS:
         return None
+
+    if qr:
+        q = qr_quantiles(X[ok], y[ok], x_new)
+        return None if q is None else (np.clip(q, 0, None) if var == "wind" else q)
 
     q, _ = ols_quantiles(X[ok], y[ok], x_new, spread=cfg["weather_spread"][var], loo=cfg["residuals"] == "loo")
     if coefs is not None:
@@ -244,9 +266,18 @@ def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None):
                 r["model"] = "model" if name == final else name
             coefs += tab or []
 
+    # Quantile regression on the regressors of the enhanced model (only when enhanced is the OLS model in use)
+    q_qr = None
+    if cfg.get("qr_enabled", False) and final == "enhanced":
+        q_qr = forecast_weather_enhanced(W, var, fd, T, t0, cfg, horizon=horizon, qr=True)
+    submit_qr = q_qr is not None and cfg.get("qr_submit", {}).get(var, False)
+
     meta = dict(target=var, horizon=horizon, target_time=f"{T:%Y-%m-%d %H:%M} UTC", obs=s.get(T, np.nan))
-    rows = [dict(meta, model="model", **dict(zip(QCOLS, cand[final]))),
+    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_qr if submit_qr else cand[final]))),
             dict(meta, model="climatology", **dict(zip(QCOLS, clim)))]
+    if q_qr is not None:                                           # the variant that is NOT submitted
+        rows.append(dict(meta, model="ols" if submit_qr else "qr",
+                         **dict(zip(QCOLS, cand[final] if submit_qr else q_qr))))
     rows += [dict(meta, model=m, **dict(zip(QCOLS, cand[m])))      # models not submitted, only for comparison
              for m in ("mos", "lagreg") if m != final and cand.get(m) is not None]
     return rows

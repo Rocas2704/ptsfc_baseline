@@ -81,6 +81,54 @@ def ols_quantiles(X, y, x_new, spread=1.0, taus=QUANTILES, loo=False):
     return np.sort(mu + spread * np.quantile(resid, taus)), beta
 
 
+def qr_fit(X, y, tau):
+    """
+    Linear quantile regression (Koenker & Bassett 1978) with intercept, solved exactly as a linear program:
+        min_b  sum_i rho_tau(y_i - x_i' b),   rho_tau(u) = u * (tau - 1{u < 0})
+    LP form: y = X1 b + u - v,  u, v >= 0,  minimise tau * sum(u) + (1 - tau) * sum(v).
+    X and y are standardised internally (QR is equivariant, so the fit is the same, just numerically safer).
+    Returns beta on the original scale (intercept first), or None if the solver fails.
+    """
+    from scipy.optimize import linprog
+    from scipy.sparse import hstack, csr_matrix, identity
+
+    X = np.asarray(X, float).reshape(len(y), -1)
+    mx, sx = X.mean(axis=0), X.std(axis=0)
+    sx[sx == 0] = 1.0
+    my, sy = float(np.mean(y)), float(np.std(y)) or 1.0
+    Xs, ys = (X - mx) / sx, (np.asarray(y, float) - my) / sy
+
+    n, p = Xs.shape
+    X1 = np.column_stack([np.ones(n), Xs])
+    c = np.concatenate([np.zeros(p + 1), np.full(n, tau), np.full(n, 1 - tau)])
+    A = hstack([csr_matrix(X1), identity(n, format="csr"), -identity(n, format="csr")], format="csr")
+    bounds = [(None, None)] * (p + 1) + [(0, None)] * (2 * n)
+    res = linprog(c, A_eq=A, b_eq=ys, bounds=bounds, method="highs")
+    if not res.success:
+        return None
+    bs = res.x[: p + 1]
+    slope = bs[1:] * sy / sx
+    return np.concatenate([[my + sy * bs[0] - mx @ slope], slope])
+
+
+def qr_quantiles(X, y, x_new, taus=QUANTILES):
+    """
+    One quantile regression per level tau:  q_tau = x_new' beta_tau.
+    Unlike ols_quantiles, the regressors can change the WIDTH and the SKEWNESS of the distribution
+    (e.g. wider intervals when the wind forecast is high), not only its centre.
+    Crossing quantiles are fixed by sorting (rearrangement, Chernozhukov et al. 2010).
+    Returns None if one of the fits fails (the caller then falls back to OLS).
+    """
+    x1 = np.concatenate([[1.0], np.atleast_1d(np.asarray(x_new, float))])
+    q = []
+    for tau in taus:
+        beta = qr_fit(X, y, tau)
+        if beta is None:
+            return None
+        q.append(float(x1 @ beta))
+    return np.sort(q)
+
+
 def ols_table(X, y, names):
     """
     Coefficient table of an OLS fit with intercept (same fit as ols_quantiles), one dict per term:

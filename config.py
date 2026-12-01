@@ -19,6 +19,12 @@ CFG = dict(
     # Uncertainty: "loo" = leave-one-out residuals (out-of-sample) -> spreads back to 1.0
     residuals="loo",
 
+    # Quantile regression (QR): one linear regression per quantile level, same regressors as the OLS model.
+    # qr_enabled=True computes it as an extra model ("qr") for the backtest comparison;
+    # qr_submit[target]=True submits QR instead of OLS (the OLS version is then kept as "ols").
+    qr_enabled=True,
+    qr_submit=dict(demand=False, res_demand=False, temperature=False, wind=False),
+
     # ----------------------------------------------------- Energy (SMARD) --
     energy_source="api",                           # "api" or "csv" (raw SMARD export)
     energy_csv_path=None,
@@ -83,6 +89,11 @@ CFG = dict(
         ("temperature", "lagreg", "model"),
         ("wind", "mos", "model"),
         ("wind", "lagreg", "model"),
+        # Quantile regression vs. OLS (whichever is not submitted appears as "qr" or "ols")
+        ("demand", "model", "qr"), ("demand", "ols", "model"),
+        ("res_demand", "model", "qr"), ("res_demand", "ols", "model"),
+        ("temperature", "model", "qr"), ("temperature", "ols", "model"),
+        ("wind", "model", "qr"), ("wind", "ols", "model"),
     ],
     bootstrap_block_days=28,
     bootstrap_n=2000,
