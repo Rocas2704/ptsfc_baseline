@@ -38,6 +38,21 @@ Out-of-sample result of this week (filled in later): skill per target
   positive in both halves). Bias by season/horizon is a diagnostic only.
 * **Known risk:** solar is near zero in winter evenings, so the term is identified mainly from summer
   middays; at 20 h it is mostly noise (one parameter more on ~100 rows).
+* **Result (2026-12-01, `python research/exp_energy_nwp_delta.py --candidate solar_trend --offline`,
+  52 origins, 312 cases per target):**
+  * **res_demand:** QS 3.424 → 3.222, gain 0.203 (−5.9 %), 95 % CI [0.078, 0.333], candidate better on
+    67 % of the Wednesdays. First half +0.194 [0.031, 0.391], second half +0.212 [0.043, 0.391].
+    Coverage 95 %: 89.7 → 89.1 % (−0.6 pp), 50 %: 40.7 → 48.4 %. Gain at 12/16 h (h36 −15 %, h40 −13 %,
+    h60 −7 %, CI > 0), none at 20 h (h44 −0.4 %, h68 +1.8 %, CI ∋ 0), as expected.
+    Bias −1.88 → −0.47 GW (summer −2.71 → −0.78, Fri 12 h −3.62 → −0.98).
+  * **demand:** QS 1.171 → 1.184 (+1.1 %), CI [−0.060, 0.025]: no gain.
+  * Plausibility: the interaction is negative at 12/16 h (t ≈ −2.2 to −3.8), i.e. the solar effect on
+    res_demand grows by ~12–15 % per year – the order of the German PV build-out; at 20 h t ≈ 0.
+* **Decision: res_demand meets all three criteria → proposed for `main` as v6
+  (`energy_solar_trend=["res_demand"]`, needs review, CONTRIBUTING.md). demand: rejected (no gain).**
+  Caveats: one pre-registered test, but it is the second energy experiment on the same 52 weeks today
+  (the first, below, failed). Restricting the term to 12/16 h was *not* tested and is not part of the
+  proposal (would be a new experiment).
 
 ## Experiment: energy weather regressors as change against the lag day (branch `exp/daniel/energy-nwp-delta`)
 

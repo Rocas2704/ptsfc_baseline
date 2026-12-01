@@ -51,6 +51,9 @@ CFG = dict(
     ),
     # EXPERIMENT (docs/DECISIONS.md): regressors as change x(target) - x(last complete day, same hour, lead 0)
     energy_nwp_delta=False,
+    # v6 (docs/DECISIONS.md): extra regressor solar x (t - t_target) in years (PV build-out); True or list
+    # of targets. Backtest 2026-12-02: res_demand QS 3.424 -> 3.222 (-5.9 %, CI > 0); demand no gain.
+    energy_solar_trend=["res_demand"],
     wind_power_curve=dict(cut_in=3.0, rated=12.0, cut_out=25.0),
     hdd_base=15.0,               # heating degrees = max(hdd_base - temp, 0)
 

@@ -8,6 +8,8 @@ ENERGY (demand, res_demand): one multiple linear regression per target slot
     Weather forecast = ECMWF run of the submission Wednesday, averaged over Germany: wind power proxy,
     solar radiation, temperature and heating degrees (residual load = load - wind - solar).
     "lagonly" = the same regression without weather (the v1 model), kept for comparison.
+    v6 (cfg["energy_solar_trend"], res_demand): + solar x (t - t_target) in years, so the solar effect
+    can grow with the PV build-out (the solar coefficient is the one at the target day).
 
 WEATHER (temperature, wind): cfg["weather_method"] chooses the model that is submitted ("model"):
     "ensemble" (v3): multi-model EMOS (ptsfc/ensemble.py). Forecasts of several weather centres
@@ -125,8 +127,17 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
         if cfg.get("energy_nwp_delta"):   # change against the lag day (its own run, lead 0: known on Wednesday)
             Z = Z - np.column_stack([nwp_at(Ne, f, 0, slot_utc(dates - ref_lag * DAY, hour)) for f in feats])
             z_new = z_new - np.array([nwp_at(Ne, f, 0, slot_utc([td - ref_lag * DAY], hour))[0] for f in feats])
+        names = [f"nwp_{f}" for f in feats]
+        st = cfg.get("energy_solar_trend")                        # True, or a list of targets
+        if (st is True or (isinstance(st, (list, tuple)) and col in st)) and "solar" in feats:
+            # v6: the solar effect grows with installed PV capacity -> solar x years before the target day
+            j = feats.index("solar")
+            years = ((dates - td).days / 365.25).to_numpy(float)      # <= 0; 0 at the target day
+            Z = np.column_stack([Z, Z[:, j] * years])
+            z_new = np.append(z_new, 0.0 if not np.isnan(z_new[j]) else np.nan)
+            names.append("nwp_solar_x_trend")
         if not np.isnan(z_new).all():
-            q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + [f"nwp_{f}" for f in feats],
+            q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + names,
                         "lags+nwp", min_rows=MIN_ROWS)
 
     # Course benchmark: empirical quantiles of the last 20 values of the same weekday and hour

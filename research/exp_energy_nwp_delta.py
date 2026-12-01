@@ -1,14 +1,15 @@
-"""
+﻿"""
 Pre-registered experiment (docs/DECISIONS.md): energy weather regressors as change against the lag day.
 
-    python research/exp_energy_nwp_delta.py [--weeks 52] [--offline]
+    python research/exp_energy_nwp_delta.py [--candidate delta|solar_trend] [--weeks 52] [--offline]
 
 Reference  = current energy model (energy_nwp_delta=False -> identical to main)
-Candidate  = same, but every ECMWF regressor x(target) replaced by x(target) - x(last complete day, same
-             hour, lead 0)
+Candidate  = delta:       every ECMWF regressor x(target) replaced by x(target) - x(last complete day,
+                          same hour, lead 0)
+             solar_trend: extra regressor solar x (t - t_target) in years (PV build-out)
 The last N Wednesdays before the next forecast Wednesday, six horizons, demand and res_demand, exactly
 models.forecast_energy (no look-ahead). Only cases where both variants exist are compared (paired).
-Output: runs/experiments/energy_nwp_delta/.
+Output: runs/experiments/energy_<candidate>/.
 """
 import sys as _sys, pathlib as _pl  # research/ scripts: make project root + research/ importable
 _sys.path[:0] = [str(_pl.Path(__file__).resolve().parents[1]), str(_pl.Path(__file__).resolve().parent)]
@@ -48,19 +49,22 @@ def model_row(rows):
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument("--candidate", choices=["delta", "solar_trend"], default="delta")
     p.add_argument("--weeks", type=int, default=CFG["backtest_weeks"])
     p.add_argument("--offline", action="store_true")
     args = p.parse_args()
     os.chdir(mf.ROOT)
     cfg = dict(CFG, offline=args.offline or CFG["offline"])
-    ref_cfg, cand_cfg = dict(cfg, energy_nwp_delta=False), dict(cfg, energy_nwp_delta=True)
+    ref_cfg = dict(cfg, energy_nwp_delta=False, energy_solar_trend=False)
+    flag = {"delta": "energy_nwp_delta", "solar_trend": "energy_solar_trend"}[args.candidate]
+    cand_cfg = dict(ref_cfg, **{flag: True})
 
     fd = resolve_forecast_date(cfg)
     ED = load_energy_data(cfg)
     Ne = load_nwp(cfg, fd).get("energy")
     if Ne is None:
         raise SystemExit("energy NWP unavailable (run once without --offline)")
-    out_dir = os.path.join(cfg["dir_output"], "experiments", "energy_nwp_delta")
+    out_dir = os.path.join(cfg["dir_output"], "experiments", f"energy_{args.candidate}")
     os.makedirs(out_dir, exist_ok=True)
 
     origins = [fd - pd.Timedelta(weeks=k) for k in range(args.weeks, 0, -1)]
@@ -98,11 +102,11 @@ def main():
             res[(col, f"horizon {h}")] = paired(G[G.horizon == h], block, nb)
     R = pd.DataFrame(res).T
     R.round(4).to_csv(os.path.join(out_dir, "paired.csv"))
-    mf.write_manifest(os.path.join(out_dir, "manifest.json"), experiment="energy NWP delta", forecast_date=fd,
+    mf.write_manifest(os.path.join(out_dir, "manifest.json"), experiment=f"energy {args.candidate}", forecast_date=fd,
                       weeks=args.weeks, git=mf.git_info(), config=cfg, data_sha256=mf.data_hashes(cfg["dir_data"]),
                       versions=mf.versions(), runtime_s=time.time() - t_start)
     pd.set_option("display.width", 220)
-    print("\n==== Paired comparison (gain > 0 favours the delta regressors) ====")
+    print("\n==== Paired comparison (gain > 0 favours the candidate: %s) ====" % args.candidate)
     print(R.round(4).to_string())
     msg("Written to %s", out_dir)
 
