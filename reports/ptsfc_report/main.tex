@@ -1,0 +1,396 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=1.4em}
+\graphicspath{{figures/}}
+\definecolor{muted}{HTML}{666666}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\QS}{\mathrm{QS}}
+
+\title{\textbf{PTSFC 2026/27 -- MonteCarloMafia}\\[2pt]\large Project documentation: data, scoring, models, experiments and diagnostics}
+\author{Daniel Schnittger, Rodrigo Castilla, Carolin\\[2pt]\small\color{muted}state of 1 December 2026, code on \code{main} (v5) plus the v6 candidate}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent Every Wednesday we submit five quantiles ($\tau\in\{0.025,0.25,0.5,0.75,0.975\}$) for four targets --
+German electricity load, residual load, and temperature and wind speed at Frankfurt Airport -- at six horizons
+(Friday and Saturday, 12, 16 and 20\,h). This document records what we use and why: the data sources, the
+scoring rule and its theory, the two model families (OLS with weather regressors for energy, a multi-model EMOS
+for weather), how the ensemble weights are learned, the history of model versions and pre-registered
+experiments, and calibration diagnostics. In the 52-week backtest the submitted models reach a skill of
+0.65 (load), 0.59 (residual load), 0.68 (temperature) and 0.45 (wind) against the course benchmark or
+climatology. The main open weaknesses are too-narrow energy intervals in winter and a residual-load bias that
+the proposed v6 model reduces.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================================================
+\section{The challenge}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Target & Unit & Definition (\code{config.py}, \code{ptsfc/models.py})\\
+\midrule
+\code{demand} & GW & SMARD ``Netzlast'' (filter 410), hourly, Germany; target = hour ending 12/16/20\,h local time\\
+\code{res\_demand} & GW & SMARD residual load = load $-$ wind $-$ PV (filter 4359)\\
+\code{temperature} & °C & DWD station 1420 (Frankfurt/Main airport), 2\,m, at 12/16/20 UTC\\
+\code{wind} & m/s & DWD station 1420, 10\,m wind speed\\
+\bottomrule
+\end{tabularx}
+\caption{Targets. Horizons 36/40/44\,h are Friday, 60/64/68\,h Saturday, counted from Wednesday 0\,h.}
+\end{table}
+
+\noindent Forecasts are issued on Wednesday with the information available then: SMARD up to Tuesday
+(the last complete day), DWD up to Tuesday 23 UTC, and the weather-model runs of the Wednesday. Every forecast
+function only sees data before this cutoff, so the same code produces the backtest by simply being called
+with earlier Wednesdays (\code{tests/test\_no\_lookahead.py} checks this for the observation-based models).
+
+%=====================================================================================================
+\section{Data}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f01_data_timeline.png}
+\caption{History of every source in the local cache. The observations go back years or decades; the archived
+weather forecasts (Open-Meteo Previous-Runs API) only start in 2024, which limits every model that uses them
+to about two years of training data. ARPEGE wind has a short archive and is dropped automatically by the
+coverage rule of the ensemble (Section~\ref{sec:emos}).}
+\label{fig:data}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Source & Access & Use\\
+\midrule
+SMARD (Bundesnetzagentur) & JSON API, hourly & targets and lagged values; cached as \code{data/smard\_*.pkl}\\
+DWD Climate Data Center & open data, hourly & station 1420 targets; last 10 years for training\\
+Open-Meteo Previous-Runs & API, ECMWF IFS 0.25° & 15 points (5 wind, 5 PV, 5 load-weighted cities) $\to$ energy regressors\\
+Open-Meteo Previous-Runs & API, 8 centres & 2\,m temperature, 10\,m wind (and ECMWF wind direction) at the station $\to$ EMOS members\\
+\code{holidays} package & Python & holidays and Christmas/New Year removed from energy training\\
+\bottomrule
+\end{tabularx}
+\caption{Data sources. Each run stores the SHA-256 of every cache file in its \code{manifest.json}.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f02_targets.png}
+\caption{The four targets over the last two years. Load has a strong weekly and annual cycle; residual load
+additionally depends on wind and PV and is much noisier; temperature is dominated by the annual cycle; wind
+speed has no clear seasonal mean but large day-to-day variability -- which is why it is the hardest target.}
+\end{figure}
+
+%=====================================================================================================
+\section{Scoring and evaluation}
+
+\subsection{Quantile (pinball) score}
+For a quantile forecast $q$ at level $\tau$ and observation $y$ the course uses
+\begin{equation}
+\QS_\tau(q,y)=2\,\bigl(\mathbb 1\{y<q\}-\tau\bigr)(q-y)=
+\begin{cases}2\tau\,(y-q) & y\ge q\\ 2(1-\tau)\,(q-y) & y<q\end{cases}
+\end{equation}
+(\code{ptsfc/utils.py: quantile\_score}). The score of a submission is the mean over the five levels, six horizons
+and the weeks. The pinball loss is \emph{consistent} for the $\tau$-quantile: its expected value is minimised by
+the true quantile of the predictive distribution, so honest quantiles are optimal (Gneiting 2011). Averaged over
+all levels it becomes the continuous ranked probability score,
+\begin{equation}
+\mathrm{CRPS}(F,y)=\int_0^1 \QS_\tau\bigl(F^{-1}(\tau),y\bigr)\,d\tau
+=\int_{-\infty}^{\infty}\bigl(F(x)-\mathbb 1\{y\le x\}\bigr)^2dx ,
+\end{equation}
+which is \emph{strictly proper}. This is why the weather EMOS is fitted by minimising the CRPS: it targets the
+competition metric on all levels at once. For a normal $F=\mathcal N(\mu,\sigma^2)$ with $z=(y-\mu)/\sigma$,
+\begin{equation}
+\mathrm{CRPS}=\sigma\Bigl(z\,(2\Phi(z)-1)+2\varphi(z)-\tfrac{1}{\sqrt\pi}\Bigr),
+\label{eq:crps}
+\end{equation}
+a closed form with an analytic gradient.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f03_pinball.png}
+\caption{Left: the pinball loss is asymmetric -- an observation above the 97.5\,\% quantile costs 39 times more per
+unit than one below it. Right: for a $\mathcal N(0,1)$ forecast, the mean score of the five submitted quantiles
+as a function of the observation (shaded: 50\,\% and 95\,\% intervals) is close to the CRPS, i.e.\ to the score
+over all levels.}
+\end{figure}
+
+\subsection{Other measures}
+\begin{itemize}
+\item \textbf{Skill} $=1-\QS/\QS_\text{ref}$ with the course benchmark (energy: empirical quantiles of the last 20
+same-weekday-and-hour values) or the seasonal climatology (weather) as reference; $>0$ beats the reference.
+\item \textbf{Coverage} of the central 50\,\% and 95\,\% intervals (nominal 0.50 and 0.95) and the share of
+observations between consecutive quantiles (Fig.~\ref{fig:pit}) measure calibration; the mean interval width
+measures sharpness. A good forecast is as sharp as possible subject to being calibrated (Gneiting et al. 2007).
+\end{itemize}
+
+\subsection{Backtest and model selection}
+\begin{itemize}
+\item \textbf{Origins:} the 52 Wednesdays before the forecast date for energy; every day of these 52 weeks for
+weather (361 origins, $\approx$2\,160 cases per target), because the weather models do not depend on the weekday.
+\item \textbf{No look-ahead:} identical code path as the live forecast, information cutoff at the origin.
+\item \textbf{Paired comparison:} candidate and reference on exactly the same cases; mean score difference per origin,
+95\,\% circular moving-block bootstrap CI with 28-day blocks (serial correlation of weather regimes).
+\item \textbf{Pre-registration} (\code{docs/DECISIONS.md}): hypothesis and acceptance rule are committed
+\emph{before} the run. Rule: gain $>0$ with CI lower bound $>0$, 95\,\% coverage not worse by more than
+3\,pp, and gain positive in both halves of the year. Failed experiments are logged too, because all experiments
+reuse the same 52 weeks and backtest gains are optimistic (selection bias).
+\end{itemize}
+
+%=====================================================================================================
+\section{Models}
+
+\subsection{Energy: OLS with lags and weather regressors}
+One regression per target slot (weekday $\times$ hour), trained on the last 104 observations of the same weekday
+and hour, holidays removed:
+\begin{equation}
+y_{d,h}=\beta_0+\beta_1\,y_{\text{Tue},h}+\beta_2\,y_{d-7,h}+\boldsymbol\gamma^\top\mathbf x_{d,h}+\varepsilon_{d,h}.
+\end{equation}
+$y_{\text{Tue},h}$ is the last complete day (3 or 4 days before the target), $y_{d-7,h}$ the same slot a week earlier,
+and $\mathbf x_{d,h}$ the ECMWF forecast from the Wednesday run for the target hour, averaged over the points of
+Table~2:
+\begin{itemize}
+\item \code{wind\_power}: 100\,m wind through a stylised power curve (cut-in 3, rated 12, cut-out 25\,m/s), 0--1;
+\item \code{solar}: shortwave radiation (W/m$^2$); \code{temp} and heating degrees $\max(15-T,0)$.
+\end{itemize}
+Load uses temp, HDD and solar; residual load all four. Quantiles are the point forecast plus empirical quantiles of the
+\emph{leave-one-out} residuals $e_i/(1-h_{ii})$, which are out-of-sample errors and therefore not too narrow:
+$\hat q_\tau=\mathbf z_\text{new}^\top\hat{\boldsymbol\beta}+\hat F^{-1}_{e^\text{LOO}}(\tau)$.
+
+\paragraph{v6 candidate (residual load).} The PV effect of a fixed irradiance grows with the installed capacity.
+The extra regressor $\text{solar}\times(t-t_\text{target})/365.25$ lets the solar coefficient change linearly over the
+training window; it is zero at the target day, so the solar coefficient is the one valid \emph{now}
+(Section~\ref{sec:exp}).
+
+\subsection{Weather: multi-model EMOS}\label{sec:emos}
+Eight centres (ECMWF IFS and AIFS, DWD ICON-EU, NOAA GFS, Météo-France ARPEGE, UK Met Office, Environment Canada GEM,
+JMA) forecast the station value. Their errors are partly independent, so a weighted combination beats every single
+model, and their disagreement measures how uncertain the situation is. Non-homogeneous Gaussian regression
+(EMOS, Gneiting et al. 2005), fitted per target time on past forecast--observation pairs at the same clock hour and
+lead day:
+\begin{align}
+\mu &= a + b\sum_{m=1}^{M} w_m x_m + \mathbf g^\top\mathbf z^{(\mu)}, \qquad
+w_m=\frac{e^{\theta_m}}{\sum_k e^{\theta_k}},\\
+\sigma^2 &= \exp\bigl(c+\boldsymbol\delta^\top\mathbf z^{(\sigma)}\bigr)+e^{d}\,S^2,\qquad
+S^2=\tfrac1M\sum_m\bigl(x_m-\bar x\bigr)^2,\\
+Y&\sim\mathcal N(\mu,\sigma^2)\quad(\text{wind: on the square-root scale, quantiles squared back}).
+\end{align}
+\begin{itemize}
+\item \textbf{Members} $x_m$: the run issued 2 (Friday) or 3 (Saturday) days before, plus the run one day older
+(time-lagged ensemble), i.e.\ up to 16 members.
+\item \textbf{Weights:} the softmax keeps them non-negative and summing to one, which is stable when centres are
+highly collinear. A ridge penalty $\lambda\sum\theta_m^2/M$ ($\lambda=0.05$) shrinks towards equal weights
+(the row \code{ens\_eq} is the limit $\lambda\to\infty$). Fig.~\ref{fig:weights} shows that the weights are spread
+over all centres and change slowly; no centre dominates (largest shares about 0.2).
+\item \textbf{Bias} $a,b$ corrects the common station bias; \textbf{spread} $c,d$ widen the interval when the centres disagree.
+\item \textbf{Covariates} (standardised, ridge 0.3): temperature uses the multi-model mean wind forecast (calm nights
+cool more than the models say) and the last observed same-hour value (v4); wind uses the ECMWF wind direction as
+unit vector $(-\sin\phi,-\cos\phi)$ (v5).
+\item \textbf{Estimation:} minimise the mean CRPS \eqref{eq:crps} plus penalties with L-BFGS and analytic gradients.
+Training rows: last 30 (temperature) or 90 (wind) days plus $\pm45$ days of the same season in earlier years.
+A centre enters only if it covers $\ge60$\,\% of the training rows; with fewer than 2 centres or 120 rows the model
+falls back to single-model MOS $\to$ lag regression. In the 52-week backtest the EMOS was used in 100\,\% of the cases.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f05_ensemble_weights.png}
+\caption{Weights of the centres (sum of the two runs per centre), Friday 12 UTC, re-estimated at every daily
+origin. UK Met Office enters in summer 2026 once its archive covers enough training rows; ARPEGE is used for
+temperature but not for wind (its wind archive is too short).}
+\label{fig:weights}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f06_spread_skill.png}
+\caption{Spread--skill: backtest cases binned by the predicted interquartile range. For temperature and wind the
+realised error grows with the predicted spread along the line expected for a normal distribution -- the
+flow-dependent spread of the EMOS works. Load and residual load errors are larger than the predicted spread and
+grow much less than it: the width of the energy intervals comes from the residuals of the training window, not
+from the weather situation, and is too narrow in difficult situations.}
+\end{figure}
+
+%=====================================================================================================
+\section{History of the submitted models}
+
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{l l X}
+\toprule
+Version & First used & Change\\
+\midrule
+v1 & 04.11. & OLS on lags (energy: last complete day + one week earlier; weather: same-hour lag, seasonal window), empirical residual quantiles\\
+v2 & 18.11. & ECMWF regressors for energy; enhanced two-lag weather model; leave-one-out residuals\\
+v3 & (week 3) & multi-model EMOS for temperature and wind\\
+v4 & 25.11.$^*$ & EMOS covariates for temperature (wind forecast, persistence), 30-day window: QS 0.690 $\to$ 0.670\\
+v5 & 02.12. & wind direction in the wind EMOS: QS 0.537 $\to$ 0.497 ($-7.3$\,\%)\\
+v6 & proposed & solar $\times$ trend for residual load: QS 3.42 $\to$ 3.22 ($-5.9$\,\%)\\
+\bottomrule
+\end{tabularx}
+\caption{Model versions. $^*$The producing commit of 25.11.\ was not recorded; re-running the submission date shows
+that it matches v4 (maximum quantile difference 0.06\,°C and 0.07\,m/s, larger than zero only through later data
+revisions). The submission of 11.11.\ came from a local archive and is not reproducible.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f04_live_skill.png}
+\caption{Out-of-sample skill of the four submitted files (6 cases per target and week, so each point is noisy).
+Load and residual load have beaten the benchmark clearly from the first week; temperature improved strongly with
+the ECMWF-based models from 18.11.\ on; wind only reached a small positive skill with the ensemble.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Backtest (52 weeks, v5)} & \multicolumn{3}{c}{Live (4 submissions, pooled)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Target & skill & cov50 & cov95 & skill & cov50 & cov95\\
+\midrule
+Load & 0.65 & 0.47 & 0.90 & 0.81 & 0.25 & 0.88\\
+Residual load & 0.59 & 0.41 & 0.90 & 0.67 & 0.33 & 0.83\\
+Temperature & 0.68 & 0.50 & 0.93 & 0.48 & 0.46 & 0.96\\
+Wind & 0.45 & 0.49 & 0.92 & $-0.01$ & 0.50 & 0.83\\
+\bottomrule
+\end{tabular}
+\caption{Backtest of the current model vs.\ the live record of the files actually submitted (older versions,
+24 cases per target). The live wind skill is lower mainly because the first three submissions did not use the
+ensemble yet.}
+\end{table}
+
+%=====================================================================================================
+\section{Pre-registered experiments}\label{sec:exp}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f10_experiments.png}
+\caption{All experiments with a paired backtest, as relative change of the mean quantile score with its 95\,\% CI
+(the temperature covariates of v4 were evaluated before this format existed: $-2.9$\,\%, CI $>0$).}
+\end{figure}
+
+\begin{description}
+\item[Wind direction (adopted, v5).] The station is sheltered differently by direction. Two mean covariates from the
+ECMWF direction remove about half of the direction-dependent bias (Fig.~\ref{fig:wdir}): $-7.3$\,\%, CI
+$[-8.9, -5.8]$\,\%, positive at every horizon and in both halves.
+\item[Quantile regression for residual load (rejected).] Linear QR per level on the same regressors: $+4.4$\,\%
+worse, 95\,\% coverage 90\,$\to$\,80\,\%. With $\approx$100 rows and 7 parameters per level the tails overfit.
+\item[Weather as change against the lag day (rejected).] Replacing every regressor by its change since Tuesday
+removes the residual-load bias but adds the noise of a single day: residual load $+7.3$\,\%, load $+15.5$\,\%.
+\item[Solar $\times$ trend (proposed, v6).] Residual load $-5.9$\,\%, CI $[-9.7,-2.3]$\,\%, both halves positive,
+coverage unchanged; gain at 12/16\,h ($-15$\,\%/$-13$\,\% on Friday), none at 20\,h; the interaction says the solar
+effect grows by about 12--15\,\% per year, the order of the German PV build-out. No gain for load. The same idea
+had been tested offline on 25.11.\ ($-6.5$\,\%, \code{docs/MODELS.md}) but not adopted.
+\end{description}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f11_wind_direction.png}
+\caption{Mean wind error by forecast direction before and after v5. Westerly and south-westerly flow (south-west and
+north-east are the most frequent directions) was under-forecast by about 0.7\,m/s, easterly flow over-forecast by
+about 0.5\,m/s; v5 roughly halves both.}
+\label{fig:wdir}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f12_res_demand_bias.png}
+\caption{Residual-load bias (observation $-$ median) in the backtest. The constant solar coefficient forecasts too
+much residual load at midday from March to October; the time-varying coefficient removes most of it.}
+\label{fig:resbias}
+\end{figure}
+
+%=====================================================================================================
+\section{Calibration diagnostics}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f07_quantile_histogram.png}
+\caption{Share of observations between consecutive quantiles divided by its nominal share (2.5, 22.5, 25, 25,
+22.5, 2.5\,\%). Temperature and wind are close to 1 in the centre but have too many observations below the
+2.5\,\% quantile (factor 1.7) -- the normal distribution is too light-tailed there. Load and residual
+load have about twice as many observations beyond the 2.5\,\% and 97.5\,\% quantiles as they should; residual load
+also has too many below the median (the bias of Fig.~\ref{fig:resbias}).}
+\label{fig:pit}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f08_coverage_month.png}
+\caption{Coverage in winter vs.\ the rest of the year. The energy intervals are too narrow in November--February
+(50\,\%: 36\,\%, 95\,\%: 83--85\,\%), when demand reacts to cold spells and holidays; the weather EMOS is
+calibrated in both seasons. Another team reports the same winter weakness for their load model.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f09_sharpness_calibration.png}
+\caption{Sharpness vs.\ calibration of every model variant in the backtest. The submitted models are much sharper
+than the references at similar or better coverage. For energy the price of sharpness is visible: coverage 0.90
+instead of 0.95.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{f13_fan_2026-11-25.png}
+\caption{Plausibility check of a submission (\code{plot\_submissions.py}): the week before the submission (grey),
+the Friday/Saturday fans (50\,\% dark, 95\,\% light) and the realised observations; red crosses lie outside the
+95\,\% interval.}
+\end{figure}
+
+%=====================================================================================================
+\section{Plot inventory}
+
+\paragraph{Existing plots.}
+\begin{itemize}
+\item \code{ptsfc/plots.py} (every pipeline run, \code{runs/<date>/<run>/plots/}): energy series and target slots,
+lag scatter plots, weather series (\code{pre\_*}); backtest coverage by horizon, reliability diagram, QS by horizon,
+backtest intervals at 36\,h (\code{cal\_*}); current forecast of all model rows (\code{fc\_01}); regressor impact over time
+(\code{coef\_01}). Useful for checking a run, but crowded (up to 20 lines in repeating colours, legends covering the
+data, ensemble weights mixed with variance parameters).
+\item \code{plot\_submissions.py}: fan plots of every submission with history and observations (new this week).
+\item \code{reports/week2}, \code{reports/week3}: frozen figures of the weekly write-ups (weather factorial, lag
+studies, ECMWF validation).
+\end{itemize}
+
+\paragraph{New in this document} (\code{reports/ptsfc\_report/build\_figures.py}): data timeline, target overview, pinball/CRPS
+theory, live skill by version, ensemble weights as stacked shares, spread--skill, quantile histogram, winter
+coverage, sharpness vs.\ calibration, experiment forest plot, wind bias by direction, residual-load bias by month and hour.
+
+\paragraph{Still missing, would show relationships better.}
+\begin{itemize}
+\item \textbf{Continuous PIT histogram of the EMOS:} needs $\mu,\sigma$ per case in \code{backtest.csv}; would show tail
+and skewness problems of the normal assumption (especially wind) that five quantiles cannot.
+\item \textbf{Skill of every centre alone vs.\ lead time:} a single-centre MOS per member to justify the weights.
+\item \textbf{Energy partial effects:} residual load against forecast wind power and irradiance (colour = hour) to
+check linearity of the power-curve proxy -- a nonlinearity there would explain the constant-width problem.
+\item \textbf{Backtest vs.\ live per week:} the live score inside the distribution of backtest weekly scores, to see whether
+live weeks are unusual or the backtest is optimistic.
+\item \textbf{Holiday diagnostics:} errors around holidays and bridge days, needed before Christmas.
+\end{itemize}
+
+%=====================================================================================================
+\section{Limitations and next steps}
+\begin{itemize}
+\item \textbf{Energy intervals too narrow in winter} (95\,\%: 83--85\,\%) and constant in width. Candidates: winter- or
+spread-dependent widths, or an energy EMOS using the spread of the weather centres.
+\item \textbf{Christmas and New Year:} holidays are removed from training, so the model has no holiday effect at all.
+Holiday effects (or a special-case rule) are needed before the forecasts of 23.12.\ and 30.12.
+\item \textbf{Selection bias:} all experiments reuse the same 52 weeks; the live record (24 cases per target so far)
+is the only unbiased evaluation and is still too short to separate models.
+\item \textbf{Short NWP archive:} two years of forecasts limit flexible methods (boosting, QR); the QR experiment failed
+for this reason.
+\end{itemize}
+
+\vspace{1em}
+\noindent{\small\color{muted}References: T.\ Gneiting, A.\ E.\ Raftery, A.\ H.\ Westveld, T.\ Goldman (2005), Calibrated
+probabilistic forecasting using ensemble model output statistics and minimum CRPS estimation, \emph{Mon.\ Wea.\ Rev.}\ 133;
+T.\ Gneiting, F.\ Balabdaoui, A.\ E.\ Raftery (2007), Probabilistic forecasts, calibration and sharpness, \emph{JRSS-B}~69;
+T.\ Gneiting (2011), Quantiles as optimal point forecasts, \emph{Int.\ J.\ Forecasting}~27;
+R.\ Koenker, G.\ Bassett (1978), Regression quantiles, \emph{Econometrica}~46.
+Reproduce: \code{python reports/ptsfc\_report/build\_figures.py --run <run folder>}, then \code{pdflatex main.tex} (twice).}
+
+\end{document}
