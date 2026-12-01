@@ -1,5 +1,5 @@
 """
-PTSFC 2026/27 - CONFIGURATION (v3: multi-model ensemble for the weather targets)
+PTSFC 2026/27 - CONFIGURATION (v4: covariates in the temperature EMOS)
 """
 
 CFG = dict(
@@ -81,7 +81,8 @@ CFG = dict(
         "jma_gsm",                         # Japan JMA GSM (coarse, but independent)
     ],
     ens_lagged=True,             # also use the run one day older of every model (time-lagged members)
-    ens_window_days=90,          # training: last N days ...
+    # training: last N days ... (v4: per variable; temperature 30 days, backtest 25.11.2026)
+    ens_window_days=dict(temperature=30, wind=90),
     ens_season_days=45,          # ... + same season (+/- N days) in earlier years (archive from Jan 2024)
     ens_min_rows=120,            # minimum complete training rows, else fallback
     ens_min_models=2,            # minimum number of different weather centres
@@ -90,6 +91,27 @@ CFG = dict(
     ens_dist="normal",           # "normal" (EMOS) | "empirical" (mu + sigma * standardised residual quantiles)
     ens_obs_lag=False,           # add the last observed same-hour value to the mean (persistence)
     ens_compare_equal=True,      # also compute "ens_eq" (same EMOS, equal weights) for comparison
+
+    # v4: covariates of the EMOS, per variable: "mean" -> added to mu, "var" -> log-linear in the
+    # baseline variance exp(c + delta' z). Standardised, ridge ens_cov_ridge. Available names:
+    #   wind_fc    multi-model mean 10 m wind forecast (calm evenings cool more than the models say)
+    #   temp_fc    multi-model mean temperature forecast
+    #   obs_lag    last observed same-clock-hour value (persistence)
+    #   recent_err mean error of the centres (lead 1) over the last ens_err_days days
+    #   cloud, sw, dew  ECMWF cloud cover / shortwave radiation / dew point at the station (download,
+    #                   see ens_cov_download; not backtested yet)
+    # Backtest 25.11.2026 (daily origins, 52 weeks, temperature): wind_fc + obs_lag + 30-day window
+    # + ridge 0.3: QS 0.690 -> 0.670 (-2.9 %, bootstrap CI > 0, gain in both halves of the year);
+    # recent_err, wind_fc in the variance and the empirical distribution: no gain.
+    ens_covariates=dict(
+        temperature=dict(mean=["wind_fc", "obs_lag"], var=[]),
+        wind=dict(mean=[], var=[]),              # wind unchanged (= week 3)
+    ),
+    ens_cov_ridge=0.3,
+    ens_err_days=3,
+    ens_cov_download=dict(cloud="cloud_cover", sw="shortwave_radiation", dew="dew_point_2m"),
+    # extra row "ens_v3" = the week-3 EMOS (no covariates, 90-day window) for the paired comparison
+    ens_compare_v3=dict(vars=["temperature"], cfg=dict(ens_window_days=90, ens_covariates={})),
 
     # ---------------------------------------------- NWP (Open-Meteo, ECMWF) --
     nwp_enabled=True,
@@ -109,6 +131,7 @@ CFG = dict(
         ("temperature", "enhanced", "model"),
         ("temperature", "mos", "model"),
         ("temperature", "ens_eq", "model"),
+        ("temperature", "ens_v3", "model"),       # v4: week 3 -> week 4
         ("wind", "enhanced", "model"),
         ("wind", "mos", "model"),
         ("wind", "ens_eq", "model"),

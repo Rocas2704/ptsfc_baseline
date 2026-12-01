@@ -1,5 +1,5 @@
 """
-MODELS (v3) - still deliberately simple.
+MODELS (v4: covariates in the temperature EMOS) - still deliberately simple.
 
 ENERGY (demand, res_demand): one multiple linear regression per target slot
     y(day, hour) = b0 + b1 * y(last complete day, same hour) + b2 * y(same slot one week earlier)
@@ -15,6 +15,9 @@ WEATHER (temperature, wind): cfg["weather_method"] chooses the model that is sub
                with learned weights, bias-corrected, and the predictive spread grows with the
                disagreement between the centres. Fitted by minimum CRPS.
                "ens_eq" = the same model with equal weights (shows what the learned weights add).
+               v4: covariates in the EMOS (cfg["ens_covariates"], e.g. wind forecast + persistence for
+               the temperature); "ens_v3" = the week-3 EMOS (settings in cfg["ens_compare_v3"]), kept
+               for the paired comparison week 3 -> week 4.
                Falls back to MOS -> enhanced -> lagreg if it cannot be fitted (MOS is much better than
                enhanced at 2-3 days, backtest 18.11.2026).
     "enhanced" (v2b): OLS on the last two observed same-clock-hour values, variant chosen with
@@ -63,7 +66,7 @@ ENH_VARIANTS = ("lag2", "full_lag2", "fourier", "fourier_lag1")
 # weather_method -> models tried in order; the first one that works is submitted as "model"
 WEATHER_ORDER = {"ensemble": ("ensemble", "mos", "enhanced", "lagreg"),   # MOS >> enhanced in the backtest
                  "enhanced": ("enhanced", "mos", "lagreg"), "mos": ("mos", "lagreg"), "lagreg": ("lagreg",)}
-WEATHER_EXTRA = ("ensemble", "ens_eq", "enhanced", "mos", "lagreg")   # extra rows for comparison
+WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg")   # extra rows for comparison
 
 
 def lead_day(fd, day, cfg):
@@ -254,6 +257,9 @@ def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None, E
         cand["ensemble"] = forecast_ensemble(W, E, var, fd, T, t0, cfg, live, tabs["ensemble"], horizon)
         if cfg.get("ens_compare_equal", False):
             cand["ens_eq"] = forecast_ensemble(W, E, var, fd, T, t0, cfg, live, equal=True)
+        v3 = cfg.get("ens_compare_v3") or {}                           # v4: week-3 settings, for comparison
+        if v3 and var in v3.get("vars", ()):
+            cand["ens_v3"] = forecast_ensemble(W, E, var, fd, T, t0, dict(cfg, **v3.get("cfg", {})), live)
     final = next(m for m in WEATHER_ORDER.get(method, ("lagreg",)) if cand.get(m) is not None)
 
     if coefs is not None:
