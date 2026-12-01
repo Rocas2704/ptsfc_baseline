@@ -33,6 +33,9 @@ v4 covariates (cfg["ens_covariates"][var] = dict(mean=[...], var=[...]), standar
     obs_lag     last observed same-clock-hour value (persistence; = old ens_obs_lag)
     <name>      any ECMWF station variable listed in ens_cov_download (cloud cover, shortwave
                 radiation, dew point), same lead day                                [download]
+    wdir_u, wdir_v  unit-vector components of the ECMWF 10 m wind direction (needs "wdir" in
+                ens_cov_download): wdir_u = -sin(dir) > 0 for westerly, wdir_v = -cos(dir) > 0 for
+                southerly flow. Direction is circular, so the angle itself cannot enter linearly. [download]
 A covariate that is missing for T is dropped for that forecast (the model still runs without it).
 
 Parameters are estimated by minimising the mean CRPS (closed form for the normal, analytic
@@ -56,6 +59,9 @@ from .utils import msg
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 STATION_VARS = (("temperature", "temperature_2m"), ("wind", "wind_speed_10m"))
 SQRT_PI = np.sqrt(np.pi)
+# derived covariates: name -> (downloaded ens_cov_download name, transformation)
+DERIVED_COV = {"wdir_u": ("wdir", lambda d: -np.sin(np.deg2rad(d))),
+               "wdir_v": ("wdir", lambda d: -np.cos(np.deg2rad(d)))}
 COV_KEY = "_cov"                                   # E[COV_KEY]: downloaded ECMWF station covariates
 
 
@@ -106,6 +112,7 @@ def load_station_ensemble(cfg, end):
 
     # v4: downloaded covariates (only the ones that are used)
     used = {c for spec in cfg.get("ens_covariates", {}).values() for c in spec.get("mean", []) + spec.get("var", [])}
+    used |= {DERIVED_COV[c][0] for c in list(used) if c in DERIVED_COV}
     parts = []
     for name, var in cfg.get("ens_cov_download", {}).items():
         if name not in used:
@@ -189,13 +196,14 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
     if name == "wind_fc":
         return _mm_mean(E, "wind", k, times, live)
     C = E.get(COV_KEY)
-    col = f"{name}_d{k}"
+    src, fn = DERIVED_COV.get(name, (name, None))
+    col = f"{src}_d{k}"
     if C is None or col not in C:
         return np.full(len(times), np.nan)
     v = C[col].reindex(times).to_numpy(float)
-    if live and np.isnan(v).any() and f"{name}_d0" in C:
-        v = np.where(np.isnan(v), C[f"{name}_d0"].reindex(times).to_numpy(float), v)
-    return v
+    if live and np.isnan(v).any() and f"{src}_d0" in C:
+        v = np.where(np.isnan(v), C[f"{src}_d0"].reindex(times).to_numpy(float), v)
+    return fn(v) if fn is not None else v
 
 
 # ===================================================================== EMOS ==

@@ -18,6 +18,34 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: wind direction in the wind EMOS (branch `exp/daniel/wind-direction`)
+
+*Pre-registered 2026-12-01, before any result was computed.*
+
+* **Hypothesis:** the station's wind bias against the forecasts depends on the wind direction
+  (another team: +1.73 m/s for south-westerly, +0.27 m/s for north-easterly flow). Adding the
+  ECMWF IFS 10 m wind direction (same lead day) as two mean covariates of the wind EMOS –
+  unit-vector components `wdir_u = -sin(dir)` (westerly > 0), `wdir_v = -cos(dir)` (southerly > 0) –
+  lowers the wind quantile score.
+* **Only change:** `ens_covariates["wind"]["mean"] = ["wdir_u", "wdir_v"]`; everything else (90-day
+  window, members, ridge 0.3, normal distribution on the square-root scale) as in `main`.
+* **Reference:** the current wind EMOS (`ens_v3` row = same model without covariates), same cases.
+* **Design:** daily origins, 52 weeks before 2026-12-02, all six horizons; scores averaged per origin
+  first; 95 % circular block-bootstrap CI (28-day blocks, 2000 resamples).
+* **Acceptance rule:** adopt only if the mean gain QS(ref) − QS(cand) > 0 with the CI lower bound > 0,
+  AND 95 % coverage not worse than the reference by more than 3 percentage points,
+  AND the gain is positive in both halves of the year (robustness, as for the temperature covariates).
+  Direction-sector breakdowns are diagnostics only, not decision criteria.
+* **Result (2026-12-01, `python research/exp_wind_direction.py --weeks 52`, 361 origins, 2157 cases):**
+  QS 0.5365 → 0.4972, gain 0.0393 (−7.3 %), 95 % CI [0.031, 0.048], candidate better on 73 % of origins.
+  First half +0.039 [0.032, 0.047], second half +0.040 [0.027, 0.051]; positive with CI > 0 at every horizon.
+  Coverage 50 %: 48.4 → 49.4 %; 95 %: 92.9 → 92.1 % (−0.8 pp, within the 3 pp limit).
+  Diagnostic: the reference under-forecasts westerly/south-westerly flow (median bias +0.77 / +0.66 m/s) and
+  over-forecasts easterly/north-easterly flow (−0.54 / −0.36 m/s); the covariates roughly halve both.
+* **Decision: all three criteria met → proposed for `main` (needs review, CONTRIBUTING.md).**
+  Caveats: one pre-registered test, but the idea came from another team that looked at an overlapping
+  period; both variants stay below 95 % coverage (~92 %), a separate issue for wind spread.
+
 ## 2026-12-02 (planned)
 
 * Code: `main` after the 2026-12-01 merges + restructure (branch `main_restructured-01.12.2026`).

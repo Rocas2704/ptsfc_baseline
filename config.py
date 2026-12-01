@@ -109,13 +109,14 @@ CFG = dict(
     # recent_err, wind_fc in the variance and the empirical distribution: no gain.
     ens_covariates=dict(
         temperature=dict(mean=["wind_fc", "obs_lag"], var=[]),
-        wind=dict(mean=[], var=[]),              # wind unchanged (= week 3)
+        wind=dict(mean=["wdir_u", "wdir_v"], var=[]),   # EXPERIMENT: ECMWF wind direction (unit vector)
     ),
     ens_cov_ridge=0.3,
     ens_err_days=3,
-    ens_cov_download=dict(cloud="cloud_cover", sw="shortwave_radiation", dew="dew_point_2m"),
+    ens_cov_download=dict(cloud="cloud_cover", sw="shortwave_radiation", dew="dew_point_2m",
+                          wdir="wind_direction_10m"),   # wdir -> covariates wdir_u / wdir_v
     # extra row "ens_v3" = the week-3 EMOS (no covariates, 90-day window) for the paired comparison
-    ens_compare_v3=dict(vars=["temperature"], cfg=dict(ens_window_days=90, ens_covariates={})),
+    ens_compare_v3=dict(vars=["temperature", "wind"], cfg=dict(ens_window_days=90, ens_covariates={})),
 
     # ---------------------------------------------- NWP (Open-Meteo, ECMWF) --
     nwp_enabled=True,
@@ -139,6 +140,7 @@ CFG = dict(
         ("wind", "enhanced", "model"),
         ("wind", "mos", "model"),
         ("wind", "ens_eq", "model"),
+        ("wind", "ens_v3", "model"),              # EXPERIMENT: wind direction vs. current wind EMOS
     ],
     bootstrap_block_days=28,
     bootstrap_n=2000,
