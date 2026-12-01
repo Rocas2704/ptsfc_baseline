@@ -18,6 +18,31 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: energy weather regressors as change against the lag day (branch `exp/daniel/energy-nwp-delta`)
+
+*Pre-registered 2026-12-01, before any result was computed.*
+
+* **Motivation (backtest 2026-12-02, 52 weeks):** res_demand is biased: mean obs − median −1.9 GW,
+  −3.5 GW on Friday 12/16 h, −2.7 GW from March to October but −0.2 GW in winter; `lagonly` has no
+  bias (+0.2 GW), so it comes from the weather regressors. Demand: −0.5 GW in summer. The lag weights
+  are small (res_demand ≈ 0.1), so the level comes from intercept + weather *levels* fitted over two
+  years – while installed PV keeps growing (suspected cause). Another team (RandomForestGump) uses
+  weather as change relative to the lagged day (ΔT, ΔPV).
+* **Hypothesis:** replacing each ECMWF regressor x(target slot) by Δx = x(target slot, lead day k) −
+  x(last complete day, same hour, lead 0 = run of that day, available on the Wednesday) anchors the
+  forecast to the observed recent level and lowers the quantile score of res_demand (and demand).
+* **Only change:** `cfg["energy_nwp_delta"] = True` (features, lags, training rows, LOO residuals unchanged).
+* **Reference:** current energy model (`model` row of `main`), same origins.
+* **Design:** the 52 Wednesdays before 2026-12-02, six horizons, scores averaged per origin first;
+  95 % circular block-bootstrap CI (28-day blocks, 2000 resamples). `research/exp_energy_nwp_delta.py`.
+* **Acceptance rule, per target (res_demand primary, demand secondary):** adopt only if gain
+  QS(ref) − QS(cand) > 0 with CI lower bound > 0, AND 95 % coverage not worse than the reference by
+  more than 3 pp, AND the gain is positive in both halves of the year. Bias by season/horizon is a
+  diagnostic only.
+* **Known risk (stated in advance):** lead-0 forecasts for the lag day are a different lead than the
+  target's (2–3 days); errors of both enter Δx. If the gain is only in summer, the next step is a
+  PV-capacity trend, not a re-tuning of this one.
+
 ## Experiment: quantile regression for res_demand (branch `exp/daniel/qr-res-demand`, code not merged)
 
 *Pre-registered 2026-12-01, before any result was computed.*
