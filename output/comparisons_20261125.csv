@@ -1,0 +1,10 @@
+target,reference,candidate,n_origins,QS_ref,QS_cand,gain,rel_gain,win_share,ci_lo,ci_hi,verdict
+demand,lagonly,model,52,1.5264,1.1705,0.356,0.2332,0.8077,0.1928,0.5564,candidate better
+res_demand,lagonly,model,52,6.1044,3.385,2.7194,0.4455,0.8846,2.0052,3.5161,candidate better
+temperature,enhanced,model,362,1.9412,0.6717,1.2695,0.654,0.9724,1.0644,1.5053,candidate better
+temperature,mos,model,362,0.7882,0.6717,0.1165,0.1478,0.6989,0.0885,0.1442,candidate better
+temperature,ens_eq,model,362,0.6791,0.6717,0.0074,0.0109,0.6492,0.0042,0.0109,candidate better
+temperature,ens_v3,model,362,0.6925,0.6717,0.0209,0.0301,0.6243,0.0067,0.0361,candidate better
+wind,enhanced,model,362,0.908,0.534,0.3741,0.412,0.8729,0.3065,0.4424,candidate better
+wind,mos,model,362,0.6107,0.5352,0.0755,0.1236,0.7127,0.0564,0.0967,candidate better
+wind,ens_eq,model,362,0.539,0.5352,0.0038,0.007,0.5773,0.0013,0.006,candidate better
