@@ -9,6 +9,12 @@ southerly > 0). Backtest 52 weeks, daily origins: wind QS 0.5365 → 0.4972 (−
 [0.031, 0.048]), 95 % coverage 92.9 → 92.1 %. The row `ens_v3` is now also written for wind
 (= the v4 wind EMOS without covariates).
 
+**v6 (res_demand, experiment `exp/daniel/energy-nwp-delta`):** extra regressor
+`solar × (t − t_target) / 365.25` (years before the target day), so the solar effect can grow with the
+PV build-out (`energy_solar_trend=["res_demand"]`). Backtest 52 weeks: res_demand QS 3.424 → 3.222
+(−5.9 %, CI of the gain [0.078, 0.333]), 95 % coverage 89.7 → 89.1 %, bias −1.88 → −0.47 GW. No gain for
+demand (not used there).
+
 ## The models
 
 **Energy (demand, res_demand)** – one multiple linear regression per target slot

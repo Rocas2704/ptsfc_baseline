@@ -53,6 +53,9 @@ Out-of-sample result of this week (filled in later): skill per target
   Caveats: one pre-registered test, but it is the second energy experiment on the same 52 weeks today
   (the first, below, failed). Restricting the term to 12/16 h was *not* tested and is not part of the
   proposal (would be a new experiment).
+* **Review (2026-12-01, 17:46, before the freeze):** reviewed in person and approved by Carolin and Rodrigo
+  (diff, this entry, tests); merged into `main` by Daniel as a fast-forward of `exp/daniel/energy-nwp-delta`.
+  The rejected `energy_nwp_delta` code comes along but is switched off (`energy_nwp_delta=False`).
 
 ## Experiment: energy weather regressors as change against the lag day (branch `exp/daniel/energy-nwp-delta`)
 
@@ -164,12 +167,17 @@ Out-of-sample result of this week (filled in later): skill per target
 * Wind is our weakest target in every week so far (skill −0.14 to 0.15 vs. climatology).
 * **v5 for this submission: wind direction in the wind EMOS** (experiment below, accepted).
   Merged into `main` on 2026-12-01 together with the restructure and Rodrigo's commits of 15:08.
+* **v6 for this submission: solar × trend for res_demand** (experiment above, accepted, reviewed in person by
+  Carolin and Rodrigo, merged 2026-12-01 before the 18:00 freeze). Changes against 2026-11-25 (v4):
+  wind (v5, direction) and res_demand (v6, solar trend); demand and temperature unchanged.
 * Caveat: `full_lag1` (commit `f542e0c`) was dropped by the merge; it is not used by the config.
 
 ## 2026-11-25
 
 Submitted `submissions/2026-11-25/20261125_MonteCarloMafia.csv` (added 2026-12-01). Producing
-commit/config not recorded – TO CONFIRM. Out-of-sample mean skill 0.64 (demand 0.92,
+commit/config not recorded – **reconstructed 2026-12-01: v4** (re-running 2026-11-25 with the v4 config
+reproduces the file up to 0.06 °C / 0.07 m/s for the weather targets; the v3 config differs by 0.97 °C and
+v5 by 1.03 m/s; energy differs up to 1.7 GW for res_demand, probably SMARD revisions). Out-of-sample mean skill 0.64 (demand 0.92,
 res_demand 0.75, temperature 0.77, wind 0.15). Coverage 50 %: 33 %, 95 %: 96 % – the central
 intervals look too narrow (one week, 24 cases).
 
