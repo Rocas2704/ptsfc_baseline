@@ -1,5 +1,5 @@
 """
-MULTI-MODEL ENSEMBLE for temperature and wind (v3) - EMOS on several weather centres.
+MULTI-MODEL ENSEMBLE for temperature and wind (v3, v4: covariates) - EMOS on several weather centres.
 
 Idea
 ----
@@ -8,8 +8,8 @@ own model. Their errors are partly independent, so a weighted combination is bet
 single model, and the DISAGREEMENT between them says how uncertain the situation is.
 We do not copy any model's output: we learn from the past forecast-vs-observation pairs
   (1) how much to trust each source             -> combination weights w_m
-  (2) how to correct the common bias            -> a, b
-  (3) how the uncertainty grows with the spread -> c, d
+  (2) how to correct the common bias            -> a, b (+ g: covariates, v4)
+  (3) how the uncertainty grows with the spread -> c, d (+ delta: covariates, v4)
 This is EMOS / non-homogeneous Gaussian regression (Gneiting et al. 2005, Mon. Wea. Rev.),
 which was originally developed exactly for multi-centre ensembles.
 
@@ -17,11 +17,23 @@ Model (for one target time T, one variable, lead day k = 2 Fri / 3 Sat)
 ------------------------------------------------------------------------
     members  x_1..x_M = forecasts of the M sources for T, issued k days before
                         (+ the run one day older, k+1, if ens_lagged: "time-lagged ensemble")
-    mean     mu    = a + b * sum_m w_m x_m (+ g * last observed same-hour value, optional)
+    mean     mu    = a + b * sum_m w_m x_m + g' zm
              w = softmax(theta)  -> weights >= 0 that sum to 1 (stable with collinear sources),
                                     ridge penalty on theta shrinks towards equal weights
-    spread   sigma^2 = exp(c) + exp(d) * S^2,   S^2 = variance of the members at T
+    spread   sigma^2 = exp(c + delta' zv) + exp(d) * S^2,   S^2 = variance of the members at T
     Y ~ N(mu, sigma^2)   (wind: on the square-root scale, quantiles squared back)
+
+v4 covariates (cfg["ens_covariates"][var] = dict(mean=[...], var=[...]), standardised, ridge ens_cov_ridge):
+    recent_err  mean error (obs - mean of the centres' lead-1 forecasts) at the same clock hour over the
+                last ens_err_days days observed before the submission -> slowly varying local bias
+                (snow cover, soil moisture, inversions the models miss)          [no download]
+    temp_fc     multi-model mean temperature forecast for T (lead k)                [no download]
+    wind_fc     multi-model mean 10 m wind forecast for T (lead k): calm -> inversions, larger
+                temperature errors                                                  [no download]
+    obs_lag     last observed same-clock-hour value (persistence; = old ens_obs_lag)
+    <name>      any ECMWF station variable listed in ens_cov_download (cloud cover, shortwave
+                radiation, dew point), same lead day                                [download]
+A covariate that is missing for T is dropped for that forecast (the model still runs without it).
 
 Parameters are estimated by minimising the mean CRPS (closed form for the normal, analytic
 gradient -> fast enough for the daily backtest). The CRPS is the integral of the quantile score
@@ -44,6 +56,7 @@ from .utils import msg
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 STATION_VARS = (("temperature", "temperature_2m"), ("wind", "wind_speed_10m"))
 SQRT_PI = np.sqrt(np.pi)
+COV_KEY = "_cov"                                   # E[COV_KEY]: downloaded ECMWF station covariates
 
 
 # ===================================================================== DATA ==
@@ -51,10 +64,16 @@ def ens_max_lead(cfg):
     return cfg["nwp_max_lead_day"] + (1 if cfg["ens_lagged"] else 0)
 
 
+def _members_only(E):
+    return {n: D for n, D in E.items() if not n.startswith("_")}
+
+
 def load_station_ensemble(cfg, end):
     """
     dict(temperature=DataFrame, wind=DataFrame); columns "<model>|d<k>" (k = 0..max lead).
     Sources that fail are skipped; raises if fewer than ens_min_models remain.
+    v4: E["_cov"] = ECMWF station covariates (cfg["ens_cov_download"]) that are used in ens_covariates,
+    columns "<name>_d<k>"; missing if they cannot be downloaded (the covariate is then skipped).
     """
     L = ens_max_lead(cfg)
     out = {n: [] for n, _ in STATION_VARS}
@@ -84,6 +103,21 @@ def load_station_ensemble(cfg, end):
     msg("Ensemble sources (coverage of d%d forecasts since %s):\n%s", k, cfg["nwp_start_date"], R.to_string())
     if min(len(models_in(D)) for D in E.values()) < cfg["ens_min_models"]:
         raise RuntimeError(f"fewer than {cfg['ens_min_models']} ensemble sources")
+
+    # v4: downloaded covariates (only the ones that are used)
+    used = {c for spec in cfg.get("ens_covariates", {}).values() for c in spec.get("mean", []) + spec.get("var", [])}
+    parts = []
+    for name, var in cfg.get("ens_cov_download", {}).items():
+        if name not in used:
+            continue
+        try:
+            d = fetch_point(cfg, "station", cfg["station_lat"], cfg["station_lon"], var, end, max_lead=L)
+            parts.append(d.rename(columns=lambda c, n=name: c.replace("x", n, 1)))
+        except Exception as e:  # noqa: BLE001
+            msg("WARNING: ensemble covariate %s (%s) unavailable (%s) -> skipped", name, var, e)
+    if parts:
+        E[COV_KEY] = pd.concat(parts, axis=1).sort_index()
+        msg("Ensemble covariates downloaded: %s", sorted({c.rsplit("_d", 1)[0] for c in E[COV_KEY].columns}))
     return E
 
 
@@ -114,82 +148,149 @@ def ens_members(E, var, k, times, cfg, live=False):
     return X, names, np.array(srcs)
 
 
+# =============================================================== COVARIATES ==
+def _mm_mean(E, var, k, times, live=False):
+    """Multi-model mean (all centres, lead k only) of variable `var` at `times`."""
+    if var not in E:
+        return np.full(len(times), np.nan)
+    D, times = E[var], pd.DatetimeIndex(times)
+    cols = []
+    for m in models_in(D):
+        c = f"{m}|d{k}"
+        if c in D:
+            v = D[c].reindex(times).to_numpy(float)
+            if live and np.isnan(v).any() and f"{m}|d0" in D:
+                v = np.where(np.isnan(v), D[f"{m}|d0"].reindex(times).to_numpy(float), v)
+            cols.append(v)
+    if not cols:
+        return np.full(len(times), np.nan)
+    with np.errstate(all="ignore"):
+        return np.nanmean(np.column_stack(cols), axis=1)
+
+
+def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
+    """
+    Values of one covariate at `times` (target times). lag = distance to the last same-clock-hour
+    observation known at the submission (k0 * 24 h), so every training row only uses what was known
+    at ITS own submission time.
+    """
+    times = pd.DatetimeIndex(times)
+    if name == "recent_err":                       # obs - multi-model mean of the lead-1 forecasts
+        errs = []
+        for j in range(cfg.get("ens_err_days", 3)):
+            v = times - lag - j * DAY
+            errs.append(f(W[var].reindex(v).to_numpy(float)) - f(_mm_mean(E, var, 1, v)))
+        with np.errstate(all="ignore"):
+            return np.nanmean(np.column_stack(errs), axis=1)
+    if name == "obs_lag":
+        return f(W[var].reindex(times - lag).to_numpy(float))
+    if name == "temp_fc":
+        return _mm_mean(E, "temperature", k, times, live)
+    if name == "wind_fc":
+        return _mm_mean(E, "wind", k, times, live)
+    C = E.get(COV_KEY)
+    col = f"{name}_d{k}"
+    if C is None or col not in C:
+        return np.full(len(times), np.nan)
+    v = C[col].reindex(times).to_numpy(float)
+    if live and np.isnan(v).any() and f"{name}_d0" in C:
+        v = np.where(np.isnan(v), C[f"{name}_d0"].reindex(times).to_numpy(float), v)
+    return v
+
+
 # ===================================================================== EMOS ==
 def _softmax(t):
     e = np.exp(t - t.max())
     return e / e.sum()
 
 
-def _unpack(p, M, equal, has_z):
+def _unpack(p, M, equal, pm, pv):
     a, b, i = p[0], p[1], 2
     th = np.zeros(M) if equal else p[i:i + M]
     i += 0 if equal else M
-    g = p[i] if has_z else 0.0
-    i += int(has_z)
-    return a, b, th, g, p[i], p[i + 1]
+    g = p[i:i + pm]
+    i += pm
+    c, dl, d = p[i], p[i + 1:i + 1 + pv], p[i + 1 + pv]
+    return a, b, th, g, c, dl, d
 
 
-def _loss_grad(p, X, y, z, S2, sy, ridge, equal):
+def _loss_grad(p, X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal):
     n, M = X.shape
-    has_z = z is not None
-    a, b, th, g, c, d = _unpack(p, M, equal, has_z)
+    pm, pv = Zm.shape[1], Zv.shape[1]
+    a, b, th, g, c, dl, d = _unpack(p, M, equal, pm, pv)
     w = _softmax(th)
     fbar = X @ w
-    mu = a + b * fbar + (g * z if has_z else 0.0)
-    ec, ed = np.exp(c), np.exp(d)
-    sig = np.sqrt(ec + ed * S2)
+    mu = a + b * fbar + Zm @ g
+    A, B = np.exp(c + Zv @ dl), np.exp(d) * S2
+    sig = np.sqrt(A + B)
     u = (y - mu) / sig
     Phi, phi = ndtr(u), np.exp(-0.5 * u * u) / np.sqrt(2 * np.pi)
     crps = sig * (u * (2 * Phi - 1) + 2 * phi - 1 / SQRT_PI)
-    loss = crps.mean() / sy + ridge * np.sum(th ** 2) / M
+    loss = crps.mean() / sy + ridge * np.sum(th ** 2) / M + cov_ridge * (np.sum((g / sy) ** 2) + np.sum(dl ** 2))
 
     dmu = (1 - 2 * Phi) / (n * sy)                       # d loss / d mu_i
     dsig = (2 * phi - 1 / SQRT_PI) / (n * sy)            # d loss / d sigma_i
     grad = [dmu.sum(), dmu @ fbar]
     if not equal:
         grad += list(b * w * ((dmu[:, None] * (X - fbar[:, None])).sum(axis=0)) + 2 * ridge * th / M)
-    if has_z:
-        grad.append(dmu @ z)
-    grad += [dsig @ (ec / (2 * sig)), dsig @ (ed * S2 / (2 * sig))]
+    grad += list(Zm.T @ dmu + 2 * cov_ridge * g / sy ** 2)
+    dA = dsig * A / (2 * sig)
+    grad.append(dA.sum())
+    grad += list(Zv.T @ dA + 2 * cov_ridge * dl)
+    grad.append(dsig @ (B / (2 * sig)))
     return loss, np.array(grad)
 
 
-def emos_fit(X, y, ridge=0.05, equal=False, z=None):
+def emos_fit(X, y, ridge=0.05, equal=False, z=None, zv=None, cov_ridge=0.05):
     """
     Fit the EMOS model (see module docstring) by minimising the mean CRPS.
-    X: n x M member forecasts, y: observations, z: optional extra regressor (persistence).
-    Returns a dict with the parameters, the weights and the in-sample mu / sigma.
+    X: n x M member forecasts, y: observations, z: n x pm mean covariates, zv: n x pv variance covariates
+    (both optional, standardised here). Returns a dict with the parameters, the weights and the
+    in-sample mu / sigma.
     """
     n, M = X.shape
     S2 = X.var(axis=1, ddof=1) if M > 1 else np.zeros(n)
     sy = max(np.std(y), 1e-6)
+    Zm = np.empty((n, 0)) if z is None else np.asarray(z, float).reshape(n, -1)
+    Zv = np.empty((n, 0)) if zv is None else np.asarray(zv, float).reshape(n, -1)
+    zm_m, zm_s = Zm.mean(axis=0), np.where(Zm.std(axis=0) > 1e-12, Zm.std(axis=0), 1.0)
+    zv_m, zv_s = Zv.mean(axis=0), np.where(Zv.std(axis=0) > 1e-12, Zv.std(axis=0), 1.0)
+    Zm, Zv = (Zm - zm_m) / zm_s, (Zv - zv_m) / zv_s
+    pm, pv = Zm.shape[1], Zv.shape[1]
 
-    # start values: OLS of y on the equal-weight mean (+ z), residual variance split between c and d
-    Z = np.column_stack([np.ones(n), X.mean(axis=1)] + ([z] if z is not None else []))
+    # start values: OLS of y on the equal-weight mean (+ covariates), residual variance split between c and d
+    Z = np.column_stack([np.ones(n), X.mean(axis=1), Zm])
     beta, *_ = np.linalg.lstsq(Z, y, rcond=None)
     v = max(np.var(y - Z @ beta), 1e-6)
     c0, d0 = np.log(0.5 * v), np.log(max(0.5 * v / max(S2.mean(), 1e-9), 1e-8))
-    p0 = [beta[0], beta[1]] + ([] if equal else [0.0] * M) + ([beta[2]] if z is not None else []) + [c0, d0]
-    bounds = [(None, None), (-1.0, 3.0)] + ([] if equal else [(-6.0, 6.0)] * M) \
-        + ([(-2.0, 2.0)] if z is not None else []) + [(-20.0, 10.0), (-20.0, 10.0)]
+    p0 = [beta[0], beta[1]] + ([] if equal else [0.0] * M) + list(beta[2:]) + [c0] + [0.0] * pv + [d0]
+    bounds = [(None, None), (-1.0, 3.0)] + ([] if equal else [(-6.0, 6.0)] * M) + [(None, None)] * pm \
+        + [(-20.0, 10.0)] + [(-3.0, 3.0)] * pv + [(-20.0, 10.0)]
     p0 = np.clip(p0, [lo if lo is not None else -np.inf for lo, _ in bounds],
                  [hi if hi is not None else np.inf for _, hi in bounds])
 
-    res = minimize(_loss_grad, p0, args=(X, y, z, S2, sy, ridge, equal), jac=True,
+    res = minimize(_loss_grad, p0, args=(X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal), jac=True,
                    method="L-BFGS-B", bounds=bounds, options=dict(maxiter=500))
-    a, b, th, g, c, d = _unpack(res.x, M, equal, z is not None)
+    a, b, th, g, c, dl, d = _unpack(res.x, M, equal, pm, pv)
     w = _softmax(th)
-    mu = a + b * (X @ w) + (g * z if z is not None else 0.0)
-    sig = np.sqrt(np.exp(c) + np.exp(d) * S2)
-    return dict(a=a, b=b, w=w, g=g, c=c, d=d, mu=mu, sig=sig, S2=S2, n=n, converged=res.success,
-                crps=float(res.fun - ridge * np.sum(th ** 2) / M) * sy)
+    mu = a + b * (X @ w) + Zm @ g
+    sig = np.sqrt(np.exp(c + Zv @ dl) + np.exp(d) * S2)
+    pen = ridge * np.sum(th ** 2) / M + cov_ridge * (np.sum((g / sy) ** 2) + np.sum(dl ** 2))
+    return dict(a=a, b=b, w=w, g=g, c=c, dl=dl, d=d, mu=mu, sig=sig, S2=S2, n=n, converged=res.success,
+                zm_m=zm_m, zm_s=zm_s, zv_m=zv_m, zv_s=zv_s,
+                zv_lo=Zv.min(axis=0) if pv else np.zeros(0), zv_hi=Zv.max(axis=0) if pv else np.zeros(0),
+                crps=float(res.fun - pen) * sy)
 
 
-def emos_predict(fit, x_new, z_new=None):
+def emos_predict(fit, x_new, z_new=None, zv_new=None):
     x_new = np.asarray(x_new, float)
     S2 = x_new.var(ddof=1) if len(x_new) > 1 else 0.0
-    mu = fit["a"] + fit["b"] * (x_new @ fit["w"]) + (fit["g"] * z_new if z_new is not None else 0.0)
-    return float(mu), float(np.sqrt(np.exp(fit["c"]) + np.exp(fit["d"]) * S2)), float(np.sqrt(S2))
+    zm = (np.atleast_1d(np.asarray(z_new, float)) - fit["zm_m"]) / fit["zm_s"] if len(fit["g"]) else np.zeros(0)
+    zv = np.clip((np.atleast_1d(np.asarray(zv_new, float)) - fit["zv_m"]) / fit["zv_s"], fit["zv_lo"], fit["zv_hi"]) \
+        if len(fit["dl"]) else np.zeros(0)
+    mu = fit["a"] + fit["b"] * (x_new @ fit["w"]) + zm @ fit["g"]
+    sig = np.sqrt(np.exp(fit["c"] + zv @ fit["dl"]) + np.exp(fit["d"]) * S2)
+    return float(mu), float(sig), float(np.sqrt(S2))
 
 
 def emos_quantiles(fit, mu, sig, y, dist="normal", spread=1.0, taus=QUANTILES):
@@ -200,13 +301,20 @@ def emos_quantiles(fit, mu, sig, y, dist="normal", spread=1.0, taus=QUANTILES):
 
 
 # ================================================================= FORECAST ==
-def train_times(T, t0, cfg):
+def per_var(cfg, key, var):
+    """Config value that can be a number or a dict per variable (v4: ens_window_days, ens_season_days)."""
+    v = cfg[key]
+    return v[var] if isinstance(v, dict) else v
+
+
+def train_times(T, t0, cfg, var=None):
     """Past target times at the same clock hour, observed before t0: last N days + same season."""
     n = int((T - pd.Timestamp(cfg["nwp_start_date"], tz="UTC")) / DAY)
     Td = T - pd.to_timedelta(np.arange(1, max(n, 2)) * 24, unit="h")
     Td = Td[Td <= t0]
     dist = np.abs(Td.dayofyear - T.dayofyear)
-    return Td[(Td > t0 - cfg["ens_window_days"] * DAY) | (np.minimum(dist, 365 - dist) <= cfg["ens_season_days"])]
+    return Td[(Td > t0 - per_var(cfg, "ens_window_days", var) * DAY)
+              | (np.minimum(dist, 365 - dist) <= per_var(cfg, "ens_season_days", var))]
 
 
 def _drop_for_rows(X, oky, use, srcs, cfg):
@@ -231,6 +339,14 @@ def _drop_for_rows(X, oky, use, srcs, cfg):
     return use
 
 
+def _covariate_lists(var, cfg):
+    spec = cfg.get("ens_covariates", {}).get(var, {})
+    zm, zv = list(spec.get("mean", [])), list(spec.get("var", []))
+    if cfg.get("ens_obs_lag") and "obs_lag" not in zm:   # old switch, same as "obs_lag" in the mean
+        zm.append("obs_lag")
+    return zm, zv
+
+
 def forecast_ensemble(W, E, var, fd, T, t0, cfg, live=False, coefs=None, horizon=None, equal=False):
     """Quantiles of the multi-model EMOS forecast for target time T, or None if it cannot be fitted."""
     if E is None or var not in E:
@@ -239,7 +355,7 @@ def forecast_ensemble(W, E, var, fd, T, t0, cfg, live=False, coefs=None, horizon
     sqrt = var == "wind" and cfg["wind_sqrt"]
     f = (lambda v: np.sqrt(np.clip(v, 0, None))) if sqrt else (lambda v: np.asarray(v, float))
 
-    Td = train_times(T, t0, cfg)
+    Td = train_times(T, t0, cfg, var)
     X, names, srcs = ens_members(E, var, k, Td, cfg)
     x_new = ens_members(E, var, k, [T], cfg, live=live)[0][0]
     y = f(W[var].reindex(Td).to_numpy(float))
@@ -255,19 +371,28 @@ def forecast_ensemble(W, E, var, fd, T, t0, cfg, live=False, coefs=None, horizon
     use = _drop_for_rows(X, oky, use, srcs, cfg)          # sources with different gaps -> keep enough complete rows
     rows = oky & np.isfinite(X[:, use]).all(axis=1)
 
-    z = z_new = None
-    if cfg["ens_obs_lag"]:                               # persistence: last observed same clock hour
-        lag = int(np.ceil((T - t0) / H / 24)) * 24 * H
-        z, z_new = f(W[var].reindex(Td - lag).to_numpy(float)), float(f(W[var].get(T - lag, np.nan)))
-        rows &= np.isfinite(z)
-        if not np.isfinite(z_new):
-            z = z_new = None
+    # v4 covariates (a covariate missing for T is dropped; training rows need all remaining ones)
+    lag = int(np.ceil((T - t0) / H / 24)) * 24 * H
+    zm_names, zv_names = _covariate_lists(var, cfg)
+    Z = {}
+    for nm in dict.fromkeys(zm_names + zv_names):
+        z_tr = covariate(nm, W, E, var, k, Td, lag, cfg, f)
+        z_T = covariate(nm, W, E, var, k, [T], lag, cfg, f, live=live)[0]
+        if np.isfinite(z_T) and np.isfinite(z_tr[rows]).mean() > 0.8:
+            Z[nm] = (z_tr, z_T)
+    zm_names, zv_names = [n for n in zm_names if n in Z], [n for n in zv_names if n in Z]
+    for nm in Z:
+        rows &= np.isfinite(Z[nm][0])
     if rows.sum() < cfg["ens_min_rows"]:
         return None
+    zm = np.column_stack([Z[n][0][rows] for n in zm_names]) if zm_names else None
+    zv = np.column_stack([Z[n][0][rows] for n in zv_names]) if zv_names else None
+    zm_new = np.array([Z[n][1] for n in zm_names]) if zm_names else None
+    zv_new = np.array([Z[n][1] for n in zv_names]) if zv_names else None
 
     Xu = f(X[rows][:, use])
-    fit = emos_fit(Xu, y[rows], cfg["ens_ridge"], equal, None if z is None else z[rows])
-    mu, sig, spread_ens = emos_predict(fit, f(x_new[use]), z_new)
+    fit = emos_fit(Xu, y[rows], cfg["ens_ridge"], equal, zm, zv, cfg.get("ens_cov_ridge", 0.05))
+    mu, sig, spread_ens = emos_predict(fit, f(x_new[use]), zm_new, zv_new)
     q = emos_quantiles(fit, mu, sig, y[rows], cfg["ens_dist"], cfg["weather_spread"][var])
     q = np.clip(q, 0, None) ** 2 if sqrt else q
 
@@ -278,9 +403,11 @@ def forecast_ensemble(W, E, var, fd, T, t0, cfg, live=False, coefs=None, horizon
         coefs.append(dict(base, term="scale_b", beta=fit["b"]))
         coefs += [dict(base, term=f"w_{nm}", beta=wj, impact=fit["b"] * wj * sj)
                   for nm, wj, sj in zip(np.array(names)[use], fit["w"], sd)]
-        if z is not None:
-            coefs.append(dict(base, term="obs_lag", beta=fit["g"]))
+        # mean covariates: beta per unit, impact = change of mu per sd of the covariate
+        coefs += [dict(base, term="obs_lag" if nm == "obs_lag" else f"cov_{nm}", beta=gj / sj, sd_x=sj, impact=gj)
+                  for nm, gj, sj in zip(zm_names, fit["g"], fit["zm_s"])]
         coefs.append(dict(base, term="sigma_const", beta=float(np.exp(fit["c"] / 2))))
+        coefs += [dict(base, term=f"var_{nm}", beta=float(dj)) for nm, dj in zip(zv_names, fit["dl"])]
         coefs.append(dict(base, term="sigma_per_spread", beta=float(np.exp(fit["d"] / 2))))
         coefs.append(dict(base, term="ens_sd_today", beta=spread_ens))
     return np.sort(q)
