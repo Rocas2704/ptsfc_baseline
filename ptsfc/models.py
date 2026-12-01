@@ -122,6 +122,9 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
         k = lead_day(fd, td, cfg)
         Z = np.column_stack([nwp_at(Ne, f, k, slot_utc(dates, hour)) for f in feats])
         z_new = np.array([nwp_at(Ne, f, k, slot_utc([td], hour), live=live)[0] for f in feats])
+        if cfg.get("energy_nwp_delta"):   # change against the lag day (its own run, lead 0: known on Wednesday)
+            Z = Z - np.column_stack([nwp_at(Ne, f, 0, slot_utc(dates - ref_lag * DAY, hour)) for f in feats])
+            z_new = z_new - np.array([nwp_at(Ne, f, 0, slot_utc([td - ref_lag * DAY], hour))[0] for f in feats])
         if not np.isnan(z_new).all():
             q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + [f"nwp_{f}" for f in feats],
                         "lags+nwp", min_rows=MIN_ROWS)

@@ -42,6 +42,18 @@ Out-of-sample result of this week (filled in later): skill per target
 * **Known risk (stated in advance):** lead-0 forecasts for the lag day are a different lead than the
   target's (2–3 days); errors of both enter Δx. If the gain is only in summer, the next step is a
   PV-capacity trend, not a re-tuning of this one.
+* **Result (2026-12-01, `python research/exp_energy_nwp_delta.py --offline`, 52 origins, 312 cases per target):**
+  res_demand QS 3.424 → 3.674, gain −0.250 (−7.3 %), 95 % CI [−0.574, 0.097], candidate better on 46 %
+  of the Wednesdays; negative in both halves, clearly worse on Saturday (h68: −24 %, CI < 0).
+  demand QS 1.171 → 1.352, gain −0.182 (−15.5 %), CI [−0.405, −0.040]: significantly worse.
+  Coverage 95 %: res_demand 89.7 → 90.1 %, demand 89.7 → 86.5 %.
+  Diagnostic: the bias does disappear (res_demand −1.88 → +0.43 GW; Fri 12 h −3.62 → −0.04 GW;
+  summer −2.71 → −0.84 GW), but in winter it flips to +3.05 GW.
+* **Decision: rejected** (fails the gain criterion for both targets). Interpretation: anchoring on the
+  lag day removes the level bias, but Δx adds the forecast error of the lag day and the day-to-day noise
+  of a single Tuesday; this costs more than the bias. The bias is real but is not what drives the score.
+  Code stays on the branch behind `energy_nwp_delta=False`. Next (pre-declared): a PV-capacity trend /
+  recency weighting for the solar coefficient instead of anchoring on one day.
 
 ## Experiment: quantile regression for res_demand (branch `exp/daniel/qr-res-demand`, code not merged)
 

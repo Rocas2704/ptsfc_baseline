@@ -49,6 +49,8 @@ CFG = dict(
         load=[("berlin", 52.52, 13.40), ("hamburg", 53.55, 9.99), ("cologne", 50.94, 6.96),
               ("munich", 48.14, 11.58), ("frankfurt", 50.11, 8.68)],
     ),
+    # EXPERIMENT (docs/DECISIONS.md): regressors as change x(target) - x(last complete day, same hour, lead 0)
+    energy_nwp_delta=False,
     wind_power_curve=dict(cut_in=3.0, rated=12.0, cut_out=25.0),
     hdd_base=15.0,               # heating degrees = max(hdd_base - temp, 0)
 
