@@ -1,5 +1,5 @@
 """
-MODELS (v2) - still deliberately simple.
+MODELS (v4: covariates in the temperature EMOS) - still deliberately simple.
 
 ENERGY (demand, res_demand): one multiple linear regression per target slot
     y(day, hour) = b0 + b1 * y(last complete day, same hour) + b2 * y(same slot one week earlier)
@@ -10,6 +10,16 @@ ENERGY (demand, res_demand): one multiple linear regression per target slot
     "lagonly" = the same regression without weather (the v1 model), kept for comparison.
 
 WEATHER (temperature, wind): cfg["weather_method"] chooses the model that is submitted ("model"):
+    "ensemble" (v3): multi-model EMOS (ptsfc/ensemble.py). Forecasts of several weather centres
+               (ECMWF IFS + AIFS, DWD ICON, NOAA GFS, Meteo-France, UK Met Office, ...) are combined
+               with learned weights, bias-corrected, and the predictive spread grows with the
+               disagreement between the centres. Fitted by minimum CRPS.
+               "ens_eq" = the same model with equal weights (shows what the learned weights add).
+               v4: covariates in the EMOS (cfg["ens_covariates"], e.g. wind forecast + persistence for
+               the temperature); "ens_v3" = the week-3 EMOS (settings in cfg["ens_compare_v3"]), kept
+               for the paired comparison week 3 -> week 4.
+               Falls back to MOS -> enhanced -> lagreg if it cannot be fitted (MOS is much better than
+               enhanced at 2-3 days, backtest 18.11.2026).
     "enhanced" (v2b): OLS on the last two observed same-clock-hour values, variant chosen with
                cfg["weather_enhanced_variant"] (a string, or a dict per variable):
                  lag2          two lags, same-season training window (+/- weather_season_days)
@@ -22,10 +32,11 @@ WEATHER (temperature, wind): cfg["weather_method"] chooses the model that is sub
                season in earlier years (forecast archive from Jan 2024). Wind on a square-root scale.
     "lagreg" = v1 regression on the last observed same-hour value (same-season training), kept as
                fallback (no forecast data) and for comparison.
-    The models that are not submitted are still written as extra rows ("mos", "lagreg") for comparison.
+    The models that are not submitted are still written as extra rows for comparison.
 
 UNCERTAINTY (all targets): q_tau = point forecast + spread * empirical tau-quantile of the residuals.
     v2 uses leave-one-out residuals (out-of-sample errors), so the spreads go back to 1.0.
+    The ensemble uses its own predictive distribution (normal, sigma depends on the model spread).
 
 Every forecast only uses information available on the submission Wednesday, so the same
 functions are reused for the backtest (just call them with a past Wednesday). live=True is only
@@ -33,12 +44,15 @@ used for the real submission: it allows the latest forecast run to fill gaps in 
 
 COEFFICIENTS: pass a list as `coefs` and every regression appends its coefficient table
 (beta, se, t, impact = beta * sd of the regressor) -> saved as output/coefficients_<date>.csv.
+For the ensemble: the weight of every source (w_<model>|d<k>), bias (intercept, scale_b) and
+spread terms (sigma_const, sigma_per_spread).
 """
 import numpy as np
 import pandas as pd
 
 from config import HORIZONS, QCOLS, QUANTILES
 from .data_nwp import nwp_at
+from .ensemble import forecast_ensemble
 from .utils import is_special_day, ols_quantiles, ols_table, qr_quantiles, wday_u
 
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
@@ -47,10 +61,12 @@ DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 ENERGY_SLOTS = {36: (2, 12), 40: (2, 16), 44: (2, 20), 60: (3, 12), 64: (3, 16), 68: (3, 20)}
 MIN_ROWS = 30       # minimum training rows for the regression with weather regressors
 ENH_MIN_ROWS = 30   # minimum training rows for the enhanced weather regression
-ENH_VARIANTS = ("lag2", "full_lag2", "fourier", "fourier_lag1", "full_lag1")
+ENH_VARIANTS = ("lag2", "full_lag2", "fourier", "fourier_lag1")
 
 # weather_method -> models tried in order; the first one that works is submitted as "model"
-WEATHER_ORDER = {"enhanced": ("enhanced", "mos", "lagreg"), "mos": ("mos", "lagreg"), "lagreg": ("lagreg",)}
+WEATHER_ORDER = {"ensemble": ("ensemble", "mos", "enhanced", "lagreg"),   # MOS >> enhanced in the backtest
+                 "enhanced": ("enhanced", "mos", "lagreg"), "mos": ("mos", "lagreg"), "lagreg": ("lagreg",)}
+WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg")   # extra rows for comparison
 
 
 def lead_day(fd, day, cfg):
@@ -142,8 +158,13 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
 
 
 # ================================================================== WEATHER ==
-def forecast_mos(W, S, var, fd, T, t0, cfg, live=False, coefs=None, horizon=None):
-    """MOS: regression of the observation on the ECMWF forecast with the same lead day. None if not possible."""
+def forecast_mos(W, S, var, fd, T, t0, cfg, live=False, coefs=None, horizon=None, qr=False):
+    """
+    MOS: regression of the observation on the ECMWF forecast with the same lead day. None if not possible.
+    qr=True: quantile regression on the same data instead of OLS + residual quantiles, so the width of the
+    interval can depend on the forecast (wind: on the square-root scale; quantiles are equivariant under
+    monotone transformations, so squaring back is exact).
+    """
     k = lead_day(fd, T.tz_localize(None), cfg)
     sqrt = var == "wind" and cfg["wind_sqrt"]
     f = (lambda v: np.sqrt(np.clip(v, 0, None))) if sqrt else (lambda v: np.asarray(v, float))
@@ -161,6 +182,10 @@ def forecast_mos(W, S, var, fd, T, t0, cfg, live=False, coefs=None, horizon=None
     if np.isnan(x_new) or ok.sum() < cfg["mos_min_rows"]:
         return None
 
+    if qr:
+        q = qr_quantiles(x[ok, None], y[ok], x_new)
+        return None if q is None else (np.clip(q, 0, None) ** 2 if sqrt else q)
+
     q, _ = ols_quantiles(x[ok, None], y[ok], x_new, spread=cfg["weather_spread"][var], loo=cfg["residuals"] == "loo")
     if coefs is not None:                               # wind: coefficients on the square-root scale
         coefs += [dict(origin=fd, target=var, horizon=horizon, model="model", **r)
@@ -176,11 +201,8 @@ def enhanced_variant(var, cfg):
     return v
 
 
-def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None, qr=False):
-    """
-    Enhanced lag regression (see module docstring). Returns the quantiles, or None if not possible.
-    qr=True: quantile regression on the same regressors and training rows instead of OLS + residuals.
-    """
+def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None):
+    """Enhanced lag regression (see module docstring). Returns the quantiles, or None if not possible."""
     variant = enhanced_variant(var, cfg)
     s = W[var]
     k0 = int(np.ceil((T - t0) / H / 24))                # first same clock hour observed before t0
@@ -194,7 +216,7 @@ def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None, 
 
     y = s.reindex(Td).to_numpy(float)
     cols, x_new, names = [s.reindex(Td - lag1).to_numpy(float)], [s.get(T - lag1, np.nan)], ["y_lag1"]
-    if variant not in ("fourier_lag1", "full_lag1"):
+    if variant != "fourier_lag1":
         cols.append(s.reindex(Td - lag2).to_numpy(float))
         x_new.append(s.get(T - lag2, np.nan))
         names.append("y_lag2")
@@ -209,10 +231,6 @@ def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None, 
     if not np.isfinite(x_new).all() or ok.sum() < ENH_MIN_ROWS:
         return None
 
-    if qr:
-        q = qr_quantiles(X[ok], y[ok], x_new)
-        return None if q is None else (np.clip(q, 0, None) if var == "wind" else q)
-
     q, _ = ols_quantiles(X[ok], y[ok], x_new, spread=cfg["weather_spread"][var], loo=cfg["residuals"] == "loo")
     if coefs is not None:
         coefs += [dict(origin=fd, target=var, horizon=horizon, model="model", variant=variant, **r)
@@ -220,7 +238,7 @@ def forecast_weather_enhanced(W, var, fd, T, t0, cfg, coefs=None, horizon=None, 
     return np.clip(q, 0, None) if var == "wind" else q
 
 
-def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None):
+def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None, E=None):
     s = W[var]
     t0 = s.loc[: fd.tz_localize("UTC") - H].last_valid_index()   # last DWD obs on Wednesday (Tue 23 UTC)
     T = (fd + DAY).tz_localize("UTC") + horizon * H                # target time in UTC
@@ -252,13 +270,26 @@ def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None):
     if coefs is not None and not np.isnan(x_new) and ok.sum() > 2:
         tabs["lagreg"] = [dict(origin=fd, target=var, horizon=horizon, **r)
                           for r in ols_table(x[ok, None], y[ok], ["y_lag"])]
-    if method in ("mos", "enhanced") and S is not None:            # v2: MOS on the ECMWF forecast
+    if method in ("mos", "enhanced", "ensemble") and S is not None:   # v2: MOS on the ECMWF forecast
         tabs["mos"] = [] if coefs is not None else None
         cand["mos"] = forecast_mos(W, S, var, fd, T, t0, cfg, live, tabs["mos"], horizon)
-    if method == "enhanced":                                       # v2b: enhanced lag regression
+    if method in ("enhanced", "ensemble"):                         # v2b: enhanced lag regression
         tabs["enhanced"] = [] if coefs is not None else None
         cand["enhanced"] = forecast_weather_enhanced(W, var, fd, T, t0, cfg, tabs["enhanced"], horizon)
-    final = next(m for m in WEATHER_ORDER.get(method, ("lagreg",)) if cand.get(m) is not None)
+    if method == "ensemble" and E is not None:                     # v3: multi-model EMOS
+        tabs["ensemble"] = [] if coefs is not None else None
+        cand["ensemble"] = forecast_ensemble(W, E, var, fd, T, t0, cfg, live, tabs["ensemble"], horizon)
+        if cfg.get("ens_compare_equal", False):
+            cand["ens_eq"] = forecast_ensemble(W, E, var, fd, T, t0, cfg, live, equal=True)
+        v3 = cfg.get("ens_compare_v3") or {}                           # v4: week-3 settings, for comparison
+        if v3 and var in v3.get("vars", ()):
+            cand["ens_v3"] = forecast_ensemble(W, E, var, fd, T, t0, dict(cfg, **v3.get("cfg", {})), live)
+    if cfg.get("qr_enabled", False) and cand.get("mos") is not None:  # quantile regression on the MOS data
+        cand["qr"] = forecast_mos(W, S, var, fd, T, t0, cfg, live, horizon=horizon, qr=True)
+    if cfg.get("qr_submit", {}).get(var, False) and cand.get("qr") is not None:
+        final = "qr"                                               # QR-MOS submitted (cfg["qr_submit"])
+    else:
+        final = next(m for m in WEATHER_ORDER.get(method, ("lagreg",)) if cand.get(m) is not None)
 
     if coefs is not None:
         for name, tab in tabs.items():
@@ -266,20 +297,11 @@ def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None):
                 r["model"] = "model" if name == final else name
             coefs += tab or []
 
-    # Quantile regression on the regressors of the enhanced model (only when enhanced is the OLS model in use)
-    q_qr = None
-    if cfg.get("qr_enabled", False) and final == "enhanced":
-        q_qr = forecast_weather_enhanced(W, var, fd, T, t0, cfg, horizon=horizon, qr=True)
-    submit_qr = q_qr is not None and cfg.get("qr_submit", {}).get(var, False)
-
     meta = dict(target=var, horizon=horizon, target_time=f"{T:%Y-%m-%d %H:%M} UTC", obs=s.get(T, np.nan))
-    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_qr if submit_qr else cand[final]))),
+    rows = [dict(meta, model="model", method=final, **dict(zip(QCOLS, cand[final]))),   # method = which model
             dict(meta, model="climatology", **dict(zip(QCOLS, clim)))]
-    if q_qr is not None:                                           # the variant that is NOT submitted
-        rows.append(dict(meta, model="ols" if submit_qr else "qr",
-                         **dict(zip(QCOLS, cand[final] if submit_qr else q_qr))))
     rows += [dict(meta, model=m, **dict(zip(QCOLS, cand[m])))      # models not submitted, only for comparison
-             for m in ("mos", "lagreg") if m != final and cand.get(m) is not None]
+             for m in WEATHER_EXTRA + ("qr",) if m != final and cand.get(m) is not None]
     return rows
 
 
@@ -293,5 +315,5 @@ def forecast_all(ED, W, cfg, fd, NWP=None, live=False, energy=True, weather=True
                 rows += forecast_energy(ED, col, fd, h, cfg, NWP.get("energy"), live, coefs)
         if weather:
             for var in ("temperature", "wind"):
-                rows += forecast_weather(W, var, fd, h, cfg, NWP.get("station"), live, coefs)
+                rows += forecast_weather(W, var, fd, h, cfg, NWP.get("station"), live, coefs, NWP.get("ens"))
     return pd.DataFrame(rows)
