@@ -29,17 +29,23 @@ Out-of-sample result of this week (filled in later): skill per target
   old version without the ensemble loader, so `main` would have silently fallen back from the
   EMOS to MOS for temperature and wind. Restored from commit `a40e9e3`.
 * Not merged: quantile regression (`5c1e30e`, branch `carolin2`) – needs its own PR with evidence.
+* Wind is our weakest target in every week so far (skill 0.01–0.15 vs. climatology, except the
+  11-11 week-3 file at −0.25).
 * Caveat: `full_lag1` (commit `f542e0c`) was dropped by the merge; it is not used by the config.
 
-## 2026-11-25 – TO CONFIRM
+## 2026-11-25
 
-No submission file in the repository. Operator of that week: add the uploaded CSV to
-`submissions/2026-11-25/` and note the commit it was produced with.
+Submitted `submissions/2026-11-25/20261125_MonteCarloMafia.csv` (added 2026-12-01). Producing
+commit/config not recorded – TO CONFIRM. Out-of-sample mean skill 0.64 (demand 0.92,
+res_demand 0.75, temperature 0.77, wind 0.15). Coverage 50 %: 33 %, 95 %: 96 % – the central
+intervals look too narrow (one week, 24 cases).
 
-## 2026-11-18 – TO CONFIRM
+## 2026-11-18
 
-No submission file in the repository (same as above). Code on `main` at the time: v2 config
-(ECMWF regressors for energy, enhanced `lag2` weather model), commits `399a1d4` / `9060274`.
+Submitted `submissions/2026-11-18/20261118_MonteCarloMafia.csv` (added 2026-12-01). Producing
+commit/config not recorded – TO CONFIRM; code on `main` at the time: v2 config (ECMWF regressors for
+energy, enhanced `lag2` weather model), commits `399a1d4` / `9060274`. Out-of-sample mean skill 0.53
+(demand 0.80, res_demand 0.75, temperature 0.50, wind 0.07).
 
 ## 2026-11-11 – uploaded version unknown
 

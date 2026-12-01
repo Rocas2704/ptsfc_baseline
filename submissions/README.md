@@ -10,5 +10,4 @@ One folder per forecast Wednesday, written by `python run_pipeline.py --final`:
 
 Never edit these files by hand. Scores against the observations: `python evaluate_submissions.py`.
 
-Weeks before the restructure (2026-11-04, 2026-11-11) were copied from `reports/` and have no
-manifest. 2026-11-18 and 2026-11-25 are missing – add the uploaded CSVs here if you have them.
+Weeks before the restructure (2026-11-04 to 2026-11-25) were added by hand and have no manifest.

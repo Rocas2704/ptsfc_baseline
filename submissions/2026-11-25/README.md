@@ -1,5 +1,4 @@
-# 2026-11-25 – submission file missing
+# 2026-11-25
 
-Put the CSV that was uploaded for this week here, unchanged (e.g. `20261125_MonteCarloMafia.csv`).
-Whoever ran the pipeline that week probably still has it in their local `output/` or `archive/`.
-Then run `python evaluate_submissions.py --offline` and note the commit/config in `docs/DECISIONS.md`.
+`20261125_MonteCarloMafia.csv` – uploaded file, added after the restructure (no manifest: the producing commit
+is not recorded; add it to `docs/DECISIONS.md` if known). Passes `check_submission.py`.
