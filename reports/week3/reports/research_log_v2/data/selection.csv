@@ -1,0 +1,5 @@
+target,selected,reason
+demand,baseline,No candidate passed development gate
+res_demand,baseline,energy_weather failed subsequent validation gate
+temperature,nwp_normal,Development gate and subsequent validation passed
+wind,nwp_truncnorm,Development gate and subsequent validation passed

@@ -1,0 +1,122 @@
+{
+  "report_version": "2.0",
+  "sources": [
+    {
+      "file": "figures/initial_quantile_score.png",
+      "source": "output\\plots_20261104\\cal_03_quantile_score.png",
+      "role": "Archived initial model/reference score plot",
+      "sha256": "1ca4b1e2dd29df0aa8441a149e2dae40e9d3758901aad6c8b107f0f4aea1cf3e"
+    },
+    {
+      "file": "figures/lag_temperature_comparison.png",
+      "source": "output\\workspace_validation\\full_audit\\temperature_all_models_vs_W0.png",
+      "role": "Earlier paired observation-only weather experiment",
+      "sha256": "7fcb3820f65b71469530769c478d3dd4a5b479b5e6b46057214c47c25a6a1792"
+    },
+    {
+      "file": "figures/comparison_quantile_score.png",
+      "source": "output\\improved\\20261111\\plots_20261111\\cal_03_quantile_score.png",
+      "role": "Full-period matched score by horizon",
+      "sha256": "da52d41157cef3b9d65b91b64e88d5fac95e415f85f7ac1fccce007577434bbe"
+    },
+    {
+      "file": "figures/comparison_coverage.png",
+      "source": "output\\improved\\20261111\\plots_20261111\\cal_01_coverage.png",
+      "role": "Full-period matched interval coverage",
+      "sha256": "f1905658146be6052fc92d071b0a4bb4cdf334bf5dd3f248e7a5cddd4fc2dea0"
+    },
+    {
+      "file": "figures/comparison_reliability.png",
+      "source": "output\\improved\\20261111\\plots_20261111\\cal_02_reliability.png",
+      "role": "Full-period matched quantile reliability",
+      "sha256": "336120785e1198a721c4fd76131217603041d6aab8a8f1821ef62ae6dfdce1b4"
+    },
+    {
+      "file": "figures/interval_comparison.png",
+      "source": "output\\improved\\20261111\\plots_20261111\\cal_05_backtest_36h_comparison.png",
+      "role": "Matched horizon-36 intervals with shared scales",
+      "sha256": "c53091bc263b3a8057d3821dfe05b5731d27cdece25549d84b7ff12f5c54a6c3"
+    },
+    {
+      "file": "figures/current_forecast.png",
+      "source": "output\\improved\\20261111\\plots_20261111\\fc_01_current_forecast.png",
+      "role": "Prepared current forecast; Tuesday preview",
+      "sha256": "77b3e723bc8e74c7ef495a5ba38f61f4b1d4a8d09e282ac2d95bd02564d4bc35"
+    },
+    {
+      "file": "figures/validation_scores.pdf",
+      "source": "data/paired_comparison.csv",
+      "role": "Validation-only score plot generated from saved paired comparisons",
+      "sha256": "f5b64f35e1b886bac673b6ada7cf59203315a73839bd9822d53603a4e4eeb2b6"
+    },
+    {
+      "file": "data/initial_backtest.csv",
+      "source": "output\\backtest_20261104.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "0eedf684ec1186e35c7116940b80b779fd720445b0e8d41323de4e84f6612cfe"
+    },
+    {
+      "file": "data/five_model_paired_comparison.csv",
+      "source": "output\\workspace_validation\\full_audit\\paired_comparison.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "285d32f705e65a0f6336c9c479dcce9d865403a96c7893ecd210a8dc9ec1dfd9"
+    },
+    {
+      "file": "data/paired_comparison.csv",
+      "source": "output\\improved\\20261111\\paired_comparison.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "28f39b9da760d482bc931f3c6255f66b8b168fab4ab9306f2071009c01b71fe1"
+    },
+    {
+      "file": "data/paired_comparison_operational_period.csv",
+      "source": "output\\improved\\20261111\\paired_comparison_operational_period.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "db2188a8599f64e7397d6b22c53375866a0ec374d8d6dd7a998a2866bb4cbefc"
+    },
+    {
+      "file": "data/full_period_comparison_scores.csv",
+      "source": "output\\improved\\20261111\\plots_20261111\\comparison_scores.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "d76b8a3ec344d61dda2d8ee322c0fd56dc0cd90007412606f806d545600a9ab0"
+    },
+    {
+      "file": "data/matched_backtest.csv",
+      "source": "output\\improved\\20261111\\plots_20261111\\comparison_backtest.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "fdc04b09ac04f633373cc454bc82f9281f6f47d32cf795eb6c19b43eb586fd65"
+    },
+    {
+      "file": "data/selection.csv",
+      "source": "output\\improved\\20261111\\selection.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "83b083b44587a44793080adf572fe798c574b80cc12f1e11aa926f49720d25ef"
+    },
+    {
+      "file": "data/forecast_run.json",
+      "source": "output\\improved\\20261111\\run.json",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "937c25288b647d3692ad9f86cd17fe695550c26634f8ad9dbfb453789f1d7f34"
+    },
+    {
+      "file": "data/timing_audit.csv",
+      "source": "output\\improved\\20261111\\timing_audit.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "13f50d8fc555682c0357ed2e8c56e8ae790982c4f504dae13f67c59cf5ce0a07"
+    },
+    {
+      "file": "data/unavailable.csv",
+      "source": "output\\improved\\20261111\\unavailable.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "adb274adc6450b8290c2a7334332ee833e75aeed9b6b49945658d8d08c863921"
+    },
+    {
+      "file": "data/20261111_MonteCarloMafia.csv",
+      "source": "output\\improved\\20261111\\20261111_MonteCarloMafia.csv",
+      "role": "Frozen input or forecast artifact",
+      "sha256": "2b6d98f1988e51b71b442661889a3321e004ed6da0bb9554eb2af50e1175ec88"
+    }
+  ],
+  "generated_at": "2026-11-10T14:18:14.168580+00:00",
+  "forecast_run": "output\\improved\\20261111",
+  "report_sha256": "4e9f269b9739edad286bcc335cc3c84d48e1087fe2f1a77846fe345ee67c6c40"
+}

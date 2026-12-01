@@ -1,0 +1,1381 @@
+{
+  "created_utc": "2026-11-10T13:09:10.937526+00:00",
+  "completed_utc": "2026-11-10T13:10:07.327817+00:00",
+  "forecast_date": "2026-11-11",
+  "information_cutoff": "2026-11-10 13:09:10.937526+00:00",
+  "preview": true,
+  "configuration": {
+    "team_name": "MonteCarloMafia",
+    "forecast_date": "2026-11-11",
+    "offline": true,
+    "dir_data": "C:\\Users\\Daniel\\PycharmProjects\\ptsfc_baseline\\data",
+    "dir_output": "output",
+    "dir_archive": "archive",
+    "r_check_script": "check_submission.R",
+    "make_plots": true,
+    "run_backtest": true,
+    "backtest_weeks": 52,
+    "energy_source": "api",
+    "energy_csv_path": null,
+    "energy_csv_cols": {
+      "demand": 3,
+      "res_demand": 6
+    },
+    "smard_filters": {
+      "demand": 410,
+      "res_demand": 4359
+    },
+    "smard_resolution": "hour",
+    "energy_start_date": "2020-01-01",
+    "energy_train_weeks": 104,
+    "energy_spread": {
+      "demand": 1.25,
+      "res_demand": 1.2
+    },
+    "dwd_station_id": 1420,
+    "weather_train_years": 10,
+    "weather_season_days": 30,
+    "weather_spread": {
+      "temperature": 1.0,
+      "wind": 1.0
+    },
+    "drop_holidays_from_training": true
+  },
+  "git_revision": "99c61d962f3f4ccac8eb207b758775b174a2d15a",
+  "data_hashes": {
+    "dwd_01420_weather.pkl": "caac86571e0cdfb6f9d585eb98bb64f340fe4d94ddde7078a7e42b2d7e244b20",
+    "smard_410_hour.pkl": "e0d85634ef2a9d368d76455cd1ba489f8ad7be9a086b4ddc8d3703a4462e4afc",
+    "smard_4359_hour.pkl": "98fcd9c30b51c61fa5c4fffd02092f5c749be51ce0aab5826022e0de723de02e"
+  },
+  "source_hashes": {
+    "run_improved.py": "56a8d73a0ebbaa64fdfe5fee1c76cd8affc2fdd9053f8004fac91b98ed594832",
+    "diagnostics.py": "c0b897ada2721e8eb61063983b63bdf7770ed14b1b8965419b452ccd9aea7a6b",
+    "config.py": "b1d3935a8c0038a24d0c8c6e5433ae5eb9c79eb98e49b0ca322197c39492705e",
+    "ptsfc/models.py": "6c6f58cde36897d7dae9ea2f535524168a9a8fc8a31968b05e923e6c45b3ab08",
+    "ptsfc/nwp.py": "34f919f365e2bf5f5eef3d942cc158318b1d4b4b10a39b37e4f7e4f6c8ed4a56",
+    "ptsfc/calibration.py": "3e92fcac7c94cfff20e2b3d30f835d4b493429ec93875005ae1ebcfe878edf8c",
+    "ptsfc/data_weather.py": "21ad0451c0095815e336a4b876173aa21b59034ed221e4a830a8811aed9c5adf",
+    "ptsfc/data_energy.py": "f8138e6f04343ea4c4d3eb135569c2900d3ed6a030c65470b1f50d3374a7079b",
+    "ptsfc/utils.py": "e73f42232b30a2caa18f4b3b3751a6910884d4ea3aee4c7fdd30710ef6416e8b"
+  },
+  "versions": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "scipy": "1.17.1"
+  },
+  "selection": [
+    {
+      "target": "demand",
+      "selected": "baseline",
+      "reason": "No candidate passed development gate"
+    },
+    {
+      "target": "res_demand",
+      "selected": "baseline",
+      "reason": "energy_weather failed subsequent validation gate"
+    },
+    {
+      "target": "temperature",
+      "selected": "nwp_normal",
+      "reason": "Development gate and subsequent validation passed"
+    },
+    {
+      "target": "wind",
+      "selected": "nwp_truncnorm",
+      "reason": "Development gate and subsequent validation passed"
+    }
+  ],
+  "validation_start": "2026-08-12",
+  "nwp_requests": [
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-05-13T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:57:43.890038+00:00",
+      "sha256": "9e90ed1cfac8c2f509ac1ccfab0c98cc10bbb92e4e8394427a2983ad62fe3662"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-05-20T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:58:58.436613+00:00",
+      "sha256": "a95ca7612bc4cd76d998e0de04014c8685ed45fbac9cb8ba5c4a7c01bf0427fe"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-05-27T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:58:58.853766+00:00",
+      "sha256": "857fd32cf6816535b3dc136f2d051a59c10b8ec5ee74644b70f612e9e1d4fa95"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-06-03T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:58:59.632096+00:00",
+      "sha256": "91f8d51323f501cce3b86075744068a21586d4b58223e3feb35d7e6c29d95c11"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-06-10T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:00.138335+00:00",
+      "sha256": "3549f87da9ad000fd4c0a855ba7665efe31cb6676c52b73fa2c446f7c7d3b6bf"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-06-17T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:00.548135+00:00",
+      "sha256": "9b43c08469505a5af30838898de1bab924bb9547ec7143f5daebaa1fbe58a06d"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-06-24T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:00.928480+00:00",
+      "sha256": "6bd93ccfb19ef7f621386f3207d87afd82f2709fc2043c4a6ef73e0fa7be1c0a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-07-01T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:01.329115+00:00",
+      "sha256": "2a4e0517afe763a645b4d2acc76e3968c745f20a59a161b82473601955ffeaf1"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-07-08T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:01.710354+00:00",
+      "sha256": "11226561f4e32459388de35f37a6fe865e2c0e728c9d05030e28ee5f3ff08a09"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-07-15T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:02.056296+00:00",
+      "sha256": "a8fd8f6c1178b085fa65764da9bbf2721777c40cf9394310fd8a4bf992a66630"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-07-22T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:02.434899+00:00",
+      "sha256": "9e7012ace522a840c2feda905dd4eba0795b5257ee299c1fedce2441e2be825a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-07-29T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:02.821303+00:00",
+      "sha256": "5a03fc01ac0853c0f6683b3d92b5b11bb296b790ed62f291bad9b7a8e1da1dfa"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-08-05T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:03.555166+00:00",
+      "sha256": "ec8197daf3172690c1ce9b692e1a6d25650f338072da9ec77e44bdd1a611c76d"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-08-12T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:04.346262+00:00",
+      "sha256": "f240be04b42e5d055d9b97082d5729d55ee27152979f7dee90a3d448ab211f60"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-08-19T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:05.498121+00:00",
+      "sha256": "cd6370f6c71e819f31643a044618c706688df2378b5b0cd0ec6b0eceb289958f"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-08-26T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:05.907803+00:00",
+      "sha256": "c5d674f6f82257d27cc6354e8652f7844e8bfac4bbcde741132b48e084712564"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-09-02T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:06.280808+00:00",
+      "sha256": "e45e2d7b6dff931f8dd74f4db6d28161104644e5e4c1b84a7b1ce4526f9a180d"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-09-09T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:06.666041+00:00",
+      "sha256": "8055276cbdc26fe7bfb2c00e0aaadfbf9c93ff6055279365c5ff348b94c0156a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-09-16T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:07.043758+00:00",
+      "sha256": "8d4f37e32361af2823656afbf7189eb7259cc352b8bde04b9af8797fc340ed2c"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-09-23T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:07.523055+00:00",
+      "sha256": "a0b7407b3e54eff2037173bdd7f7508ec552e1e3781ce1fc247d708b321a074b"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-09-30T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:07.911226+00:00",
+      "sha256": "93b56c587359f5211a3af7b783224820d4416670455c1386bd64c4035018eb4a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-10-07T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:08.310523+00:00",
+      "sha256": "3f28d4be3f47dc6d806b6a9ba339fe09e20f48ca6db7a2ea755bdbcf461e66e7"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-10-14T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:08.938472+00:00",
+      "sha256": "4998018ba4cf82be7b012c3ea9974feb9856ac80c2b546051b3512ae0ceb3eac"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-10-21T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:09.581374+00:00",
+      "sha256": "6c9461a9014a451b005397ced70764234379b8a21b719e90786ef0f47e562f5e"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-10-28T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:09.994408+00:00",
+      "sha256": "7e1c669199963c380b23d769b1789a30fc8b82723702b5b34c84538d4bed1687"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-11-04T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:10.419928+00:00",
+      "sha256": "429306650091dd9d66b8606a36eb40abbd397fea32737242e173381ba4302ef1"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-11-11T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:11.000768+00:00",
+      "sha256": "0990c381bfde0f159259afc65a426d26db2bcc3b0d7bb3cd12f6001751197815"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-11-18T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:11.441599+00:00",
+      "sha256": "0fbf5ef8e4ed2d739f1bc98da27f2303efdfb2daffe5bd877a9e61e99d6ed12f"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-11-25T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:11.812072+00:00",
+      "sha256": "db127bfce81e30db997eb6552ebf9872b49f2a1986d20ff463ce617f0a7c3eca"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-12-02T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:12.189529+00:00",
+      "sha256": "a558fd4de73af167c41c2d173d5c06739fa7c29bba1434a85fb064aec10419ce"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-12-09T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:12.588388+00:00",
+      "sha256": "4095754bfde4c97211f47eb408db2debe98781cbc4c88ed2ed4babb22332d506"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-12-16T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:13.059821+00:00",
+      "sha256": "e82cbcbe22eb9ebdab8cbf3552eed1e33b985062e66292a112f9b1b34342056b"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-12-23T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:13.457996+00:00",
+      "sha256": "1c24f9cf985e7a64e023e19933815dd0bb0d927061e3781e4c9048037695a1a8"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2025-12-30T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:13.937163+00:00",
+      "sha256": "f2c23187474e146bc80b0dcad6d9e84fd906c6c8ab66723f83d92a16f3626c4a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-01-06T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:14.373181+00:00",
+      "sha256": "db095af1c549682c54d2d29432136097bc9711328a75e3f0d90324b9f3cf9d86"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-01-13T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:14.787408+00:00",
+      "sha256": "654b79888affebddc2a8be0eead2394fbc341abd114f27efe3f18b9950a36218"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-01-20T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:15.143545+00:00",
+      "sha256": "aa5103ff2ca078c665e3740b2cb2ac1e14d30c56e1ee2f6ca3f1ed3c29eab321"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-01-27T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:15.552101+00:00",
+      "sha256": "a7cd9b088a6fe80f240c304eece2ecac0a03194c9feccbe5dbc01d0ff375a4cc"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-02-03T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:15.934441+00:00",
+      "sha256": "674123daf4d1dbd14a31bb45e25ac2cfffa90ef0e25795a07b5a3fba52006a36"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-02-10T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:16.290430+00:00",
+      "sha256": "3ff5dcebf7d6d1d23fb838499a27c08a9e370301894a483bdd18d1d1d3df0100"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-02-17T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:16.739390+00:00",
+      "sha256": "0728e013ac64d2062457c986c312df85fdb8599a0267d0d493ed801e37f9ec16"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-02-24T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:17.144701+00:00",
+      "sha256": "cf56392f608f8050e8f63e5afd26e098d6d93826f534b963b546ad804709b6ae"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-03-03T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:17.604877+00:00",
+      "sha256": "cb2fe62e7a82a26bdb274cf8b7cc5b3d983179f1e58cd0436eb66591ef89c120"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-03-10T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:17.998079+00:00",
+      "sha256": "2d062f02fbc797539cfdab5ae446c241b75f5c621bc24ecb69ab5c8a865f263f"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-03-17T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:18.390765+00:00",
+      "sha256": "1bfd2ef9cfc35a540172a1f8b2d0356ba8a5cecd403714b28b25168c0c68f2ae"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-03-24T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:18.731157+00:00",
+      "sha256": "d6c59656d322b6bbfc6a1b1bc365fc420e4756215ea65d7f86358fa773f199b6"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-03-31T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:19.086977+00:00",
+      "sha256": "6c975832889e8aebd8ec9ed2990300495137aba57a193f9aac1e0256ef4b7c44"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-04-07T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:19.664252+00:00",
+      "sha256": "670a91209b24215585ee5520bde17ae6dc6663b6ddffed5afc23f548795d5c3d"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-04-14T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:20.040666+00:00",
+      "sha256": "666adae6344493bec3f7a18e677142a338cae0ade0b2134c277b73485961fb3c"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-04-21T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:20.427025+00:00",
+      "sha256": "0cc6b623890b086dd628d6087abf8eb330c59c5c7d86a581c962abf16e317c70"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-04-28T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:20.838031+00:00",
+      "sha256": "c90186142afafacfa3396daf470a830db23a2f6f367e25a282377da7f8e816a7"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-05-05T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:21.220905+00:00",
+      "sha256": "ed88d0206f38b95866dbf9e2b9e07bf42dc295d0d8eadf495769232830f5ae5c"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-05-12T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:21.571920+00:00",
+      "sha256": "d1a5af9712afc3fc4545dde6a992718588cd4f7ce2506fabebe72a73efee4565"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-05-19T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:21.922728+00:00",
+      "sha256": "c1de4be1dd53c34efdbc1bfbf15883955baeb219cffa0db469959d31b1e16451"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-05-26T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:22.301294+00:00",
+      "sha256": "a1cca15c28690f57a8c4ba9bf4fe22c8b42d0e36428e4d274f7493b9ba4a60c7"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-06-02T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:22.684765+00:00",
+      "sha256": "c428c628f97da1c946f9382e49c38aa7de9e69da2edfdb08a563d77c7cb03ca5"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-06-09T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:23.039222+00:00",
+      "sha256": "46e6efd3a0a958ac8b62e2a54ca7d344f09a1685a737bcc90df120a5ffa356a2"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-06-16T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:23.431283+00:00",
+      "sha256": "214c4809fcd56ba19efca3e173924eabbc1dfc02bc51d84222e2d4c41d507a25"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-06-23T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:59:23.856020+00:00",
+      "sha256": "65f6b5b2383d3b325cadaf00ba2ad69950c45c8361624279ef76b11dbbb44966"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-06-30T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:00.528319+00:00",
+      "sha256": "043268a654ad09a7543d183833da07a846f89e9a19e206ce37968f5be3cc32cf"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-07-07T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:01.155548+00:00",
+      "sha256": "d39f1b9955d37aa0ab692f6a94921aea5e2db8af0a22d0d5094e5aa391a5c1ae"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-07-14T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:01.709355+00:00",
+      "sha256": "8bf72a920e1faea340c24b15536b8bd7b23355b80a37d195a3b593c71e00c7ac"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-07-21T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:02.241721+00:00",
+      "sha256": "e006a1bb871c3e4c1b5480172368c39eef074a9c0cc9227c3110d9d8c42478f0"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-07-28T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:02.985164+00:00",
+      "sha256": "4a5b5b1299e0a561a202e82d3a338fea97b71a9b76ab76c2719c560c5cc3d7a3"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-08-04T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:03.535435+00:00",
+      "sha256": "253545efd2278ed9319d4ed6ce88d2645b1f95ebb95b20ac17fca7da35b871ce"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-08-11T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:04.386543+00:00",
+      "sha256": "17dd449ee7f24099ed72181396656324be47861cf9f5956b307df6a62e32b951"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-08-18T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:05.046270+00:00",
+      "sha256": "450cfe1dceacc43c80ce76da2a101f9704d3217b351d5690fb7a12bf62aa1793"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-08-25T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:05.883205+00:00",
+      "sha256": "770b4421f5b209f4c6e1da4ceaaa2dd0792f032558d26fc7f95d3a64a52a2a16"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-09-01T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:06.408401+00:00",
+      "sha256": "0a15d24ebd20dd86ce8ad9274dd409133e907023f9ffd801936a2d3da51e673a"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-09-08T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:06.965545+00:00",
+      "sha256": "7d727558a5f3fb21d64061d6c60ea0157f6018ea6953524ac316dccc3cb3a4d6"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-09-15T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:07.500271+00:00",
+      "sha256": "21909a4482214895e003c26f41d9707b1b73b0690e13cb74556e826c9c1b7307"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-09-22T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:07.971543+00:00",
+      "sha256": "1145f8921ab1c1ea3f094dd6ebe806127aab1c01536b39e022c2d1a5716b1b70"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-09-29T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:08.456716+00:00",
+      "sha256": "e940997e240aeffc71ce3591c491492f94565c259f7c7dfe331c48630bdd4d05"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-10-06T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:09.548391+00:00",
+      "sha256": "ff8b7c30b42f0e06b57ba6a03d16574d338c7cbeb041080246f3424999bc7429"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-10-13T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:10.006178+00:00",
+      "sha256": "b3b74d2d458a2200fa79431ebc96b556f16dcc2449d7e68907cdf2b3bfa2880b"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-10-20T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:10.453576+00:00",
+      "sha256": "ac4772ecad9afa22f5578eb779dec4411870cd160a18bd62b0255402d0bda5df"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-10-27T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:11.003821+00:00",
+      "sha256": "1d08074f0d2acdcce325414836eff50cb00c6fad5f74e887162577cf319b8f87"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-11-03T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T13:00:11.533636+00:00",
+      "sha256": "81527d5293e22a30daf320759ae31742b745059780e619f0b918544d8ae5ceef"
+    },
+    {
+      "url": "https://single-runs-api.open-meteo.com/v1/forecast",
+      "params": {
+        "latitude": "50.0261,54.0,53.0,51.5,51.5,49.0,48.5",
+        "longitude": "8.5431,9.0,12.0,7.5,12.0,8.0,11.5",
+        "hourly": "temperature_2m,wind_speed_10m,wind_speed_100m,shortwave_radiation",
+        "models": "ecmwf_ifs",
+        "run": "2026-11-10T00:00",
+        "forecast_days": 7,
+        "timezone": "UTC",
+        "wind_speed_unit": "ms",
+        "temperature_unit": "celsius"
+      },
+      "retrieved_at": "2026-11-10T12:57:43.552738+00:00",
+      "sha256": "e2f424e46a380d4d1103cf02ffe26c359116e053df861f049531cc2d0a75e2f3"
+    },
+    {
+      "url": "https://ensemble-api.open-meteo.com/v1/ensemble",
+      "params": {
+        "latitude": 50.0261,
+        "longitude": 8.5431,
+        "hourly": "temperature_2m,wind_speed_10m",
+        "models": "ecmwf_ifs025",
+        "start_date": "2026-11-11",
+        "end_date": "2026-11-14",
+        "timezone": "UTC",
+        "wind_speed_unit": "ms"
+      },
+      "retrieved_at": "2026-11-10T13:00:12.456970+00:00",
+      "sha256": "8c95c0451993c0362615267203f463befc56ee21a97d84d99c6c6fd4a44a5b7a"
+    }
+  ],
+  "observation_release_assumption_hours": 24,
+  "nwp_publication_assumption_hours": 12,
+  "external_predictors": true,
+  "limitations": [
+    "Historical observation revisions and exact release times are not archived; the 24h allowance applies to calibration outcomes",
+    "Native ECMWF early archive may include hindcasts; see provider documentation",
+    "Regional weather proxies are not operator load or generation forecasts",
+    "No long historical member archive: raw ensemble is live research; calibrated ensemble activates after 48 past outcomes",
+    "Prior year was already inspected; validation is chronological, not an untouched research holdout"
+  ]
+}

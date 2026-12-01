@@ -1,0 +1,157 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=23mm]{geometry}
+\usepackage{graphicx,amsmath,xcolor}
+
+\newcommand{\toprule}{\hline}
+\newcommand{\midrule}{\hline}
+\newcommand{\bottomrule}{\hline}
+\newcommand{\FloatBarrier}{\clearpage}
+\setlength{\emergencystretch}{2em}
+\definecolor{ink}{HTML}{263448}
+\title{Week 2: More structure,\newline but not yet a stronger forecast}
+\author{MonteCarloMafia \\ PTSFC 2026/27}
+\date{Week 2 research narrative}
+\begin{document}
+\maketitle
+\begin{abstract}
+Week 1 established a useful regression baseline, but left weak wind skill and imperfect interval coverage. Week 2 tested whether additional lag information and explicit annual seasonality could improve it without introducing external forecast data. The results were mixed: Fourier terms repaired a temperature model that had lost its seasonal training restriction, but delivered only a small and uncertain gain over the original baseline. Enhanced energy regressions improved average scores while weakening some interval coverage. The outcome was a decision to retain the submission baseline, rather than evidence that every extension failed.
+\end{abstract}
+
+\section{Where Week 1 left us}
+The starting model was deliberately economical. For energy, separate regressions used the latest complete day's observation at the target hour and the previous week's matching slot, with a rolling sample of matching weekdays. For weather, one available same-hour daily lag was fitted using a seasonal window around the target day of year. Forecast quantiles were constructed by adding empirical regression-residual quantiles to the point forecast, with the configured spread multipliers.
+
+This already captured substantial predictable structure in demand and residual demand. Weather was less convincing: temperature improved on seasonal climatology, while wind was close to its climatological reference. Coverage also exposed a distinction between a useful central forecast and a dependable predictive distribution. These observations motivate looking for more information in the existing series; they do not identify a unique cause of the remaining errors.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/01_week1_starting_point.pdf}
+\caption{The Week 1 starting point. Left: percentage score reduction relative to the target-specific benchmark; higher is better. Energy references are empirical matching-slot quantiles, while weather references are seasonal climatology. Right: empirical central-interval coverage, with dashed lines at the nominal 50\% and 95\% levels. Scores are scaled within each target because raw scores have different units. Strong energy gains coexist with limited wind skill and imperfect coverage.}
+\label{fig:start}
+\end{figure}
+\section{Why the Week 2 changes were plausible}
+\subsection{Energy: a longer memory and a seasonal calendar}
+The enhanced energy model retained the original recent-day and weekly predictors, then added observations from two and three weeks earlier. The rationale was that one unusual week should not be the only guide to recurring weekly behaviour. Annual sine and cosine terms supplied a smooth calendar signal that lagged observations might only partially encode:
+\[
+\widehat y_t=\beta_0+\beta_1 y_{t-r}+\beta_2 y_{t-7}
++\beta_3 y_{t-14}+\beta_4 y_{t-21}
++\gamma_s\sin(2\pi d_t/365.25)+\gamma_c\cos(2\pi d_t/365.25).
+\]
+Here $r$ is the distance from the target day to the last complete observed day, and $d_t$ is its day of year; all lags refer to the same target hour. The nominal training window remained 104 matching weekdays, with holiday-related exclusions. That kept the comparison close to the baseline, although additional exclusions and missing predictors could change the effective sample. Lag and Fourier additions were introduced together, so this experiment cannot isolate their individual energy contributions.
+
+\subsection{Weather: separate persistence from seasonality}
+A second available daily lag could carry information about the recent trajectory rather than just the latest level. Using the full historical sample could increase the number of training cases, but also mix different seasons. Annual Fourier terms offered a compact way to restore a changing seasonal mean when fitting over the full year.
+
+The weather experiment therefore used five specifications:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Model & Training window & Predictors \\
+\midrule
+W0 & Seasonal & One available daily lag \\
+W1 & Seasonal & Two available daily lags \\
+W2a & Full history & Two available daily lags \\
+W2b & Full history & Two lags + annual sine/cosine \\
+W2c & Full history & One lag + annual sine/cosine \\
+\bottomrule
+\end{tabular}
+\end{center}
+W0 versus W1 tests the extra lag under the seasonal restriction. W1 versus W2a changes the training window. W2a versus W2b adds Fourier terms to a full-history model. W2c versus W2b tests the second lag when both models already include Fourier seasonality. These comparisons explain more than selecting the smallest score from a leaderboard.
+
+\section{What the weather results actually showed}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/02_weather_scores.pdf}
+\caption{Average weather scores on matched observations. Lower is better; the dashed line marks W0. Temperature becomes substantially worse when the seasonal restriction is removed without an explicit seasonal term (W2a). Fourier terms recover that loss (W2b), but the resulting score is only slightly below the original baseline. Wind shows no comparable benefit from Fourier terms. The panels retain separate target-specific scales.}
+\label{fig:weather}
+\end{figure}
+For temperature, W2a worsened the weekly mean score by about 12.0\% relative to W0. Adding Fourier terms improved W2b by about 11.6\% relative to W2a, yet left only about a 1.0\% gain over W0. That is the central lesson: recovering seasonality after removing a seasonal training restriction is a useful correction, but it is not automatically a material advance over a baseline that already handled seasonality.
+
+The extra lag was also a weak source of incremental improvement. W1 improved temperature by about 0.6\% relative to W0, while W2b and W2c were almost indistinguishable. For wind, W1 was essentially unchanged; W2b and W2c were slightly worse than W0. The full-history model without Fourier terms, W2a, gave a small wind gain, but that gain was uncertain.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/03_weather_uncertainty.pdf}
+\caption{Paired weather gains with exploratory 95\% bootstrap intervals. Each point is the average weekly W0 score minus candidate score; values to the right of zero favour the candidate. Resampling whole weeks preserves the grouping of horizons. Temperature W2a is clearly worse in this exploratory comparison; the intervals for the apparent improvements over W0 include zero. These are descriptive intervals after inspecting several specifications, without a multiple-comparison correction or adjustment for serial dependence across weeks.}
+\label{fig:uncertainty}
+\end{figure}\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/04_weather_path.pdf}
+\caption{How weather gains accumulated across the evaluation year. Curves sum weekly baseline-minus-candidate scores, giving each forecast origin equal weight. A rising curve means that the candidate is gaining on W0; a falling curve means it is losing ground. The endpoints agree with the paired mean comparisons, while the paths show that gains and losses vary through time. These are cumulative sums of scores, not financial returns or independent evidence from a new test period.}
+\label{fig:path}
+\end{figure}
+The distributional results did not provide a decisive rescue. Temperature's 95\% coverage was about 90.7\% for W0 and 91.7\% for W2b, still below nominal. Its mean observation-minus-median error increased from about 0.98 to 1.21, indicating that the remaining low-median bias was not removed by Fourier seasonality. Wind coverage moved somewhat above nominal in the fuller models without a corresponding score gain. A wider or better-covered interval alone is not enough; the quantile score also rewards sharpness and penalizes misplaced quantiles.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Target & Model & Mean QS & Cov. 50\% & Cov. 95\% & $n$ \\
+\midrule
+temperature & W0 & 2.020 & 45.8 & 90.7 & 312 \\
+temperature & W1 & 2.009 & 45.8 & 91.0 & 312 \\
+temperature & W2a & 2.263 & 46.8 & 92.6 & 312 \\
+temperature & W2b & 2.000 & 46.2 & 91.7 & 312 \\
+temperature & W2c & 2.004 & 47.4 & 91.0 & 312 \\
+wind & W0 & 0.918 & 48.2 & 95.5 & 311 \\
+wind & W1 & 0.918 & 49.2 & 95.8 & 311 \\
+wind & W2a & 0.911 & 50.8 & 96.5 & 311 \\
+wind & W2b & 0.925 & 47.9 & 96.8 & 311 \\
+wind & W2c & 0.928 & 47.9 & 96.5 & 311 \\
+\bottomrule
+\end{tabular}
+\caption{Weather metrics recomputed from saved predictions on common observed cases. Coverage is a percentage; $n$ counts target--horizon cases. Raw scores are comparable within a target.}
+\end{table}
+\FloatBarrier
+
+\section{Energy improved, but the tradeoff mattered}
+The energy result should not be described as a blanket failure. On matched observations the enhanced model improved average quantile scores for both demand and residual demand. However, the gains varied by horizon and did not consistently improve interval calibration.
+For demand, the paired weekly score gain was 1.19\%, with an exploratory 95\% interval of [-0.120, 0.149] in score units. For res demand, the paired weekly score gain was 2.93\%, with an exploratory 95\% interval of [-0.308, 0.675] in score units. 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/05_energy_horizons.pdf}
+\caption{Enhanced energy score changes by forecast horizon. Positive bars indicate lower scores than the baseline. Demand loses ground at earlier horizons but benefits at later horizons; residual demand improves at most horizons. The aggregate score can therefore hide a useful but uneven change. Percentages use each horizon	extquotesingle s own baseline score; they are not averaged to calculate the overall gain.}
+\label{fig:energy}
+\end{figure}\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/06_energy_coverage.pdf}
+\caption{The energy calibration tradeoff. Bars show observed coverage of the nominal 50\% and 95\% central intervals on the same cases for both models. Dashed lines mark nominal coverage. Residual-demand coverage falls with the enhanced specification, including a pronounced drop in 95\% coverage. Demand	extquotesingle s outer-interval coverage also deteriorates, despite some score gains. Coverage is a diagnostic alongside the proper score, rather than a substitute for it.}
+\label{fig:coverage}
+\end{figure}
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+Target & Model & Mean QS & Cov. 50\% & Cov. 95\% & $n$ \\
+\midrule
+demand & Enhanced & 1.482 & 48.9 & 88.1 & 311 \\
+demand & Baseline & 1.501 & 46.3 & 90.4 & 311 \\
+res\_demand & Enhanced & 5.774 & 49.5 & 91.0 & 311 \\
+res\_demand & Baseline & 5.958 & 52.4 & 95.8 & 311 \\
+\bottomrule
+\end{tabular}
+\caption{Energy metrics on common observed baseline/enhanced cases. These estimates use the November 11 saved backtest and are not directly interpreted as changes from the earlier Week 1 evaluation period.}
+\end{table}
+
+The plausible explanation is a tradeoff between a more flexible conditional mean and the residual-based uncertainty estimate. Extra, correlated lags can add estimation variability; more regressors can reduce in-sample residual dispersion without guaranteeing well-calibrated out-of-sample intervals. Residual demand also depends on weather-driven renewable generation, which calendar terms and past demand cannot fully anticipate. These are hypotheses consistent with the outcome, not mechanisms isolated by this experiment. Effective sample changes, the fixed spread multipliers and joint feature additions also prevent a clean causal attribution.
+\FloatBarrier
+
+\section{Why we retained the Week 1 submission model}
+Week 2 did not establish a sufficiently consistent replacement across scores, horizons and calibration. Weather's apparent gains over W0 were small and uncertain. Energy offered real exploratory score improvements, but its calibration tradeoff required separate work before adoption. The maintained submission code therefore continued selecting baseline \texttt{model} rows, while enhanced energy predictions and weather variants remained research comparisons. This describes the code's behaviour; the motivations above reconstruct a research rationale from the saved models and diagnostics, rather than claiming to quote a contemporaneous decision log.
+
+The lesson was to ask whether a feature supplies new forecast information, rather than only a richer description of the historical seasonal pattern. Fourier terms can summarize the calendar, and extra lags can summarize persistence; neither observes the approaching weather system or forthcoming renewable production. That provided a reason to explore forecast weather inputs in Week 3. The Week 2 evidence motivates that next experiment but does not prove that external forecasts will succeed.
+
+\section{Evidence, reproducibility and limits}
+The Week 1 context uses saved forecast origins from 05 November 2025 to 28 October 2026. The five-model weather experiment uses 52 origins from 05 November 2025 to 28 October 2026: 312 observed temperature cases and 311 observed wind cases per model. The energy comparison uses 52 origins from 12 November 2025 to 04 November 2026, with 311 observed cases per energy target and model. These periods overlap substantially; they are not independent before/after experiments.
+
+
+All metrics and figures were recomputed from row-level saved predictions. The quantile score for observation $y$, predicted quantile $q_\tau$ and level $\tau$ is
+\[
+QS_\tau(q_\tau,y)=2\bigl(\mathbf{1}\{y\leq q_\tau\}-\tau\bigr)(q_\tau-y),
+\]
+averaged across the five levels 0.025, 0.25, 0.5, 0.75 and 0.975. Summary tables pool observed target--horizon cases. Paired gains first average horizons within each week and then weight weeks equally; therefore tiny differences from pooled scores are possible when a realization is missing. Bootstrap intervals use 12,000 paired week resamples with seed 20261117. They do not establish prospective superiority after model selection.
+
+The full validation audit, rather than the older audit in the original report directory, covers the scored weather identifiers and has no recorded training-target, training-predictor or forecast-predictor cutoff flags. It records four wind fallbacks each for W1, W2a and W2b and two for W2c; temperature has none. Those fallback predictions remain in the comparisons. The audit independently reconstructs timing restrictions; it does not certify historical observation publication delays, revisions or every implementation detail.
+
+The workspace review also warns that the older report contains historical narrative and energy numbers that are not automatically updated with new inputs. This report avoids inheriting those values. Original acquisition metadata cannot be recovered with certainty from the saved CSVs, and the year used to inspect these specifications is not an untouched holdout. A sensible next step is to freeze a candidate, calibrate its intervals using only prior outcomes, and test on fresh forecast weeks before promoting it.
+
+\paragraph{Bundle contents.}
+\texttt{main.tex} is the Overleaf entry point. Vector PDFs and PNG previews are in \texttt{figures/}; derived tables and matched predictions are in \texttt{data/}. Source paths and SHA-256 hashes are recorded in \texttt{provenance.json}. The generating script and workspace review are included for traceability. This is a self-contained report bundle: it does not need the wider project to compile.
+\end{document}

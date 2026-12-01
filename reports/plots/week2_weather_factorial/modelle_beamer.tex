@@ -1,0 +1,21 @@
+% In der Präambel einmal \usepackage{booktabs} laden.
+\begin{frame}{Woche 2 – Versuchsdesign für Wetterprognosen}
+  \centering
+  \small
+  \begin{tabular}{llccc}
+    \toprule
+    Kürzel & Trainingsstichprobe & Lags & Fourier & ID \\
+    \midrule
+    S1  & Saisonfenster ($\pm 30$ Tage) & 1 & nein & W0 \\
+    S2  & Saisonfenster ($\pm 30$ Tage) & 2 & nein & W1 \\
+    \midrule
+    H1  & Zehnjahresfenster & 1 & nein & W2d \\
+    H2  & Zehnjahresfenster & 2 & nein & W2a \\
+    HF1 & Zehnjahresfenster & 1 & ja   & W2c \\
+    HF2 & Zehnjahresfenster & 2 & ja   & W2b \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  \footnotesize H1 ergänzt das $2\times2$-Design retrospektiv.
+\end{frame}

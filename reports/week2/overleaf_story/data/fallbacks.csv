@@ -1,0 +1,11 @@
+target,model,fallbacks
+temperature,W0,0
+temperature,W1,0
+temperature,W2a,0
+temperature,W2b,0
+temperature,W2c,0
+wind,W0,0
+wind,W1,4
+wind,W2a,4
+wind,W2b,4
+wind,W2c,2

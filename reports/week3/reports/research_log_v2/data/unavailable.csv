@@ -1,0 +1,91 @@
+origin,component,reason
+2026-06-24,fixed_run_case,Missing temperature horizon 36
+2026-06-24,fixed_run_case,Missing wind horizon 36
+2026-06-24,fixed_run_case,Missing temperature horizon 40
+2026-06-24,fixed_run_case,Missing wind horizon 40
+2026-06-24,fixed_run_case,Missing temperature horizon 44
+2026-06-24,fixed_run_case,Missing wind horizon 44
+2026-06-24,fixed_run_case,Missing temperature horizon 60
+2026-06-24,fixed_run_case,Missing wind horizon 60
+2026-06-24,fixed_run_case,Missing temperature horizon 64
+2026-06-24,fixed_run_case,Missing wind horizon 64
+2026-06-24,fixed_run_case,Missing temperature horizon 68
+2026-06-24,fixed_run_case,Missing wind horizon 68
+2025-05-14,ensemble,No cached forecast for ensemble snapshot
+2025-05-21,ensemble,No cached forecast for ensemble snapshot
+2025-05-28,ensemble,No cached forecast for ensemble snapshot
+2025-06-04,ensemble,No cached forecast for ensemble snapshot
+2025-06-11,ensemble,No cached forecast for ensemble snapshot
+2025-06-18,ensemble,No cached forecast for ensemble snapshot
+2025-06-25,ensemble,No cached forecast for ensemble snapshot
+2025-07-02,ensemble,No cached forecast for ensemble snapshot
+2025-07-09,ensemble,No cached forecast for ensemble snapshot
+2025-07-16,ensemble,No cached forecast for ensemble snapshot
+2025-07-23,ensemble,No cached forecast for ensemble snapshot
+2025-07-30,ensemble,No cached forecast for ensemble snapshot
+2025-08-06,ensemble,No cached forecast for ensemble snapshot
+2025-08-13,ensemble,No cached forecast for ensemble snapshot
+2025-08-20,ensemble,No cached forecast for ensemble snapshot
+2025-08-27,ensemble,No cached forecast for ensemble snapshot
+2025-09-03,ensemble,No cached forecast for ensemble snapshot
+2025-09-10,ensemble,No cached forecast for ensemble snapshot
+2025-09-17,ensemble,No cached forecast for ensemble snapshot
+2025-09-24,ensemble,No cached forecast for ensemble snapshot
+2025-10-01,ensemble,No cached forecast for ensemble snapshot
+2025-10-08,ensemble,No cached forecast for ensemble snapshot
+2025-10-15,ensemble,No cached forecast for ensemble snapshot
+2025-10-22,ensemble,No cached forecast for ensemble snapshot
+2025-10-29,ensemble,No cached forecast for ensemble snapshot
+2025-11-05,ensemble,No cached forecast for ensemble snapshot
+2025-11-12,ensemble,No cached forecast for ensemble snapshot
+2025-11-19,ensemble,No cached forecast for ensemble snapshot
+2025-11-26,ensemble,No cached forecast for ensemble snapshot
+2025-12-03,ensemble,No cached forecast for ensemble snapshot
+2025-12-10,ensemble,No cached forecast for ensemble snapshot
+2025-12-17,ensemble,No cached forecast for ensemble snapshot
+2025-12-24,ensemble,No cached forecast for ensemble snapshot
+2025-12-31,ensemble,No cached forecast for ensemble snapshot
+2026-01-07,ensemble,No cached forecast for ensemble snapshot
+2026-01-14,ensemble,No cached forecast for ensemble snapshot
+2026-01-21,ensemble,No cached forecast for ensemble snapshot
+2026-01-28,ensemble,No cached forecast for ensemble snapshot
+2026-02-04,ensemble,No cached forecast for ensemble snapshot
+2026-02-11,ensemble,No cached forecast for ensemble snapshot
+2026-02-18,ensemble,No cached forecast for ensemble snapshot
+2026-02-25,ensemble,No cached forecast for ensemble snapshot
+2026-03-04,ensemble,No cached forecast for ensemble snapshot
+2026-03-11,ensemble,No cached forecast for ensemble snapshot
+2026-03-18,ensemble,No cached forecast for ensemble snapshot
+2026-03-25,ensemble,No cached forecast for ensemble snapshot
+2026-04-01,ensemble,No cached forecast for ensemble snapshot
+2026-04-08,ensemble,No cached forecast for ensemble snapshot
+2026-04-15,ensemble,No cached forecast for ensemble snapshot
+2026-04-22,ensemble,No cached forecast for ensemble snapshot
+2026-04-29,ensemble,No cached forecast for ensemble snapshot
+2026-05-06,ensemble,No cached forecast for ensemble snapshot
+2026-05-13,ensemble,No cached forecast for ensemble snapshot
+2026-05-20,ensemble,No cached forecast for ensemble snapshot
+2026-05-27,ensemble,No cached forecast for ensemble snapshot
+2026-06-03,ensemble,No cached forecast for ensemble snapshot
+2026-06-10,ensemble,No cached forecast for ensemble snapshot
+2026-06-17,ensemble,No cached forecast for ensemble snapshot
+2026-06-24,ensemble,No cached forecast for ensemble snapshot
+2026-07-01,ensemble,No cached forecast for ensemble snapshot
+2026-07-08,ensemble,No cached forecast for ensemble snapshot
+2026-07-15,ensemble,No cached forecast for ensemble snapshot
+2026-07-22,ensemble,No cached forecast for ensemble snapshot
+2026-07-29,ensemble,No cached forecast for ensemble snapshot
+2026-08-05,ensemble,No cached forecast for ensemble snapshot
+2026-08-12,ensemble,No cached forecast for ensemble snapshot
+2026-08-19,ensemble,No cached forecast for ensemble snapshot
+2026-08-26,ensemble,No cached forecast for ensemble snapshot
+2026-09-02,ensemble,No cached forecast for ensemble snapshot
+2026-09-09,ensemble,No cached forecast for ensemble snapshot
+2026-09-16,ensemble,No cached forecast for ensemble snapshot
+2026-09-23,ensemble,No cached forecast for ensemble snapshot
+2026-09-30,ensemble,No cached forecast for ensemble snapshot
+2026-10-07,ensemble,No cached forecast for ensemble snapshot
+2026-10-14,ensemble,No cached forecast for ensemble snapshot
+2026-10-21,ensemble,No cached forecast for ensemble snapshot
+2026-10-28,ensemble,No cached forecast for ensemble snapshot
+2026-11-04,ensemble,No cached forecast for ensemble snapshot

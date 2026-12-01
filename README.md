@@ -1,73 +1,80 @@
-# PTSFC 2026/27 – Baseline pipeline (simple starting point)
+# PTSFC 2026/27 – MonteCarloMafia
 
-Deliberately simple models, designed to be improved one step at a time.
-The pipeline downloads the data, fits the models, writes the submission CSV,
-runs the course check (Python port + the original R script if `Rscript` exists),
-runs a 52-week backtest and saves a few plots.
+Weekly probabilistic forecasts (quantiles 2.5/25/50/75/97.5 %) for the PTSFC challenge:
+German electricity **demand** and **residual demand** (SMARD), **temperature** and **wind** at
+Frankfurt Airport (DWD 1420), horizons 36–68 h after the submission Wednesday.
+
+Three people work on this repository. **How we work together each week is in
+[CONTRIBUTING.md](CONTRIBUTING.md); every model decision is logged in
+[docs/DECISIONS.md](docs/DECISIONS.md).**
+
+## Quick start
 
 ```bash
-pip install -r requirements.txt
-# set team_name in config.py, then:
-python run_pipeline.py
+python -m venv .venv && .venv/Scripts/activate        # Windows (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt                       # pinned versions: identical results for everyone
+
+python run_pipeline.py                 # preview for the next Wednesday -> runs/<date>/<time>_<you>/
+python run_pipeline.py --final         # Wednesday: the run that is uploaded -> also submissions/<date>/
+python evaluate_submissions.py         # score all past submissions against the observations
+python -m unittest discover -s tests -t . -v
 ```
 
-The `data/` cache from the previous version is compatible (same file names), so nothing is downloaded again.
+Useful flags: `--date 2026-11-25` (re-run a past week), `--offline` (cached data only),
+`--no-backtest`, `--no-plots`, `--backtest-weeks 26`, `--note "what this run tests"`.
 
-## The models
-
-**Energy (demand, res_demand)** – one multiple linear regression per target slot
-(Fri/Sat × hour ending 12/16/20 German time):
-
-    y(day, h) = b0 + b1 · y(last complete day, h) + b2 · y(same slot one week earlier) + e
-
-Trained on the last `energy_train_weeks` observations of the same weekday and hour.
-Holidays and the Christmas/New Year period are removed from the training data (no holiday dummies).
-
-**Weather (temperature, wind)** – one regression with a lagged variable per horizon:
-
-    y(T) = b0 + b1 · y(last observed day, same clock hour) + e
-
-Trained only on days of the same season (± `weather_season_days` around the target's day of year,
-over `weather_train_years` years). The seasonal window replaces explicit seasonality terms.
-Wind quantiles are clipped at 0.
-
-**Uncertainty (all targets)** – point forecast + `spread` × empirical quantiles of the regression residuals.
-
-**References in the backtest**: the course benchmark for energy (last 20 same weekday/hour values)
-and the seasonal climatology for weather (same training window, no regression).
-
-## Files
+## Repository layout
 
 ```
-config.py            all parameters
-run_pipeline.py      main script
-ptsfc/models.py      THE models (~100 lines) – this is the file to improve week by week
-ptsfc/backtest.py    re-runs the same forecast for the last N Wednesdays and scores it
-ptsfc/plots.py       preprocessing, calibration and current-forecast plots
-ptsfc/data_*.py      SMARD and DWD download + cache
-ptsfc/utils.py       dates, holidays, OLS + residual quantiles, quantile score
-check_submission.*   course check (Python port and original R)
+config.py                 THE model specification (changed only by reviewed PRs)
+run_pipeline.py           weekly pipeline: data -> forecast -> check -> backtest -> plots -> manifest
+evaluate_submissions.py   out-of-sample scores of what we actually submitted
+check_submission.py / .R  course format check (Python port + original R script)
+
+ptsfc/                    operational package
+  models.py               energy: OLS on lags + ECMWF regressors; weather: multi-model EMOS (+ fallbacks)
+  ensemble.py             multi-model EMOS (weights, bias, spread from model disagreement, covariates)
+  backtest.py             same code re-run on past origins + paired block-bootstrap comparisons
+  evaluation.py           scoring of the submitted files (references: benchmark / climatology)
+  manifest.py             run folders, manifest.json, protection of final submissions
+  data_energy.py, data_weather.py, data_nwp.py    SMARD / DWD / Open-Meteo download + cache
+  plots.py, utils.py
+
+submissions/<date>/       the uploaded CSV + manifest.json + backtest scores   (in git)
+evaluation/               scores_long.csv + summary.md of our submissions      (in git)
+runs/<date>/<run>/        every run, preview or final, never overwritten       (local only)
+data/                     download cache; hashes are recorded in each manifest (local only)
+
+tests/                    format check, overwrite protection, no-look-ahead test
+research/                 one-off experiments and report builders (not used for submissions)
+reports/                  historical weekly reports (week1–week3, presentation plots)
+docs/                     decision log, methodology notes
 ```
 
-## How to improve week by week
+## Reproducibility guarantees
 
-1. Change **one thing** at a time.
-2. Run the pipeline and compare the backtest summary (`mean_QS`, `cov50`, `cov95`) with the previous version.
-3. Keep the change only if the mean quantile score drops (and calibration does not get worse).
-4. Write the change and the scores in a changelog (and commit it to git).
+* **One folder per run.** `runs/<date>/<UTC time>_<user>/` is created fresh for every run, so nobody
+  overwrites anybody else's results.
+* **manifest.json** in every run: forecast date, information cutoff (run time), latest observation
+  per series, NWP availability, which weather model was actually used (fallbacks!), git commit /
+  branch / uncommitted files, the full config, SHA-256 of every cache file, package versions.
+* **`--final` is strict:** it needs a Wednesday, refuses uncommitted changes to tracked files
+  (`--allow-dirty` overrides and is recorded), and never silently replaces an existing final
+  submission (`--force` moves the old files to `submissions/<date>/superseded/`).
+* **No look-ahead:** `tests/test_no_lookahead.py` checks that a past-Wednesday forecast is identical
+  with and without the data after the cutoff, i.e. the backtest imitates real time.
+  NWP inputs are not covered by that test (the Open-Meteo archive has no publication timestamps).
+* **Data revisions:** SMARD/DWD revise recent values. Re-runs with a newer cache can differ slightly;
+  the data hashes in the manifest show whether two runs saw the same data.
 
-## Roadmap – candidate improvements (rough order of expected gain / effort)
+## Current models (v4, see `ptsfc/models.py` for the details)
 
-| # | Improvement | Target | Why | Effort |
-|---|---|---|---|---|
-| 1 | Tune `*_spread` from backtest coverage: `new = old · 1.96 / z`, with `z = Φ⁻¹((1 + cov95)/2)` | all | Intervals from in-sample residuals tend to be too narrow | trivial |
-| 2 | Use the ECMWF ensemble (Open-Meteo): raw quantiles first, then bias + spread correction, then blend with this baseline | temperature, wind | Lags carry little information 3 days ahead; the course benchmark is the ensemble | medium |
-| 3 | Add wind and solar forecasts as regressors | res_demand | The weather drives most of the residual load | medium |
-| 4 | Season-dependent residuals (e.g. only residuals from ± 45 days of year) | demand, res_demand | Errors are larger in winter (cold spells, wind) | small |
-| 5 | Annual seasonality terms (Fourier sin/cos of day of year) or a seasonal training window | demand, res_demand | Tuesday→Friday relation changes over the year | small |
-| 6 | Temperature as a regressor (heating demand) | demand | Explains winter peaks | medium |
-| 7 | Holiday dummies (only weekday holidays, minimum number of cases) instead of dropping days | demand, res_demand | Needed for holiday weeks after the Christmas break | small |
-| 8 | sqrt transform for wind (fit on sqrt scale, square the quantiles) | wind | Skewed, non-negative variable | small |
-| 9 | Quantile regression instead of OLS + residuals | all | Lets the interval width depend on the regressors | small |
-| 10 | Evaluate the archived submissions every week (scores vs. benchmark) | all | Real out-of-sample feedback, needed to tune the ensemble | small |
-| 11 | Combine several models (quantile averaging), weights from the backtest/archive | all | Combinations are usually more robust | medium |
+| Target | Submitted model | Kept for comparison |
+|---|---|---|
+| demand | OLS per slot: last complete day + same slot a week before + ECMWF temperature, HDD, solar; leave-one-out residual quantiles | `lagonly`, course `benchmark` |
+| res_demand | same + ECMWF wind power, solar, temperature, HDD | `lagonly`, `benchmark` |
+| temperature | multi-model EMOS (ECMWF IFS/AIFS, ICON-EU, GFS, ARPEGE, UKMO, GEM, JMA + lagged runs), 30-day window, covariates wind forecast + persistence | `ens_eq`, `ens_v3`, `mos`, `enhanced`, `lagreg`, `climatology` |
+| wind | multi-model EMOS, 90-day window | `ens_eq`, `mos`, `enhanced`, `lagreg`, `climatology` |
+
+Weather falls back ensemble → MOS → enhanced → lagreg when a model cannot be fitted; the
+manifest field `weather_model_used` shows what was really submitted.

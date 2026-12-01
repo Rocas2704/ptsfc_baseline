@@ -1,15 +1,19 @@
 """
 PTSFC 2026/27 - CONFIGURATION (v4: covariates in the temperature EMOS)
+
+This file IS the model specification that gets submitted. Change it only through a pull request
+that shows the backtest evidence (see CONTRIBUTING.md); every run stores a full copy of it in
+its manifest.json. Command-line flags of run_pipeline.py override the "General" block per run.
 """
 
 CFG = dict(
     # ----------------------------------------------------------- General --
-    team_name="MonteCarloMafia",          # -> output/20261104_MyTeam.csv
-    forecast_date=None,          # None = next Wednesday (today if Wednesday); or "2026-11-04"
-    offline=False,               # True = use only the cached data in data/
-    dir_data="data",
-    dir_output="output",
-    dir_archive="archive",       # every submission is copied here
+    team_name="MonteCarloMafia",          # -> <YYYYMMDD>_MonteCarloMafia.csv
+    forecast_date=None,          # None = next Wednesday (today if Wednesday); or "2026-11-04" (CLI: --date)
+    offline=False,               # True = use only the cached data in data/ (CLI: --offline)
+    dir_data="data",             # local download cache (not in git; hashes go into every manifest)
+    dir_output="runs",           # runs/<date>/<UTC time>_<user>/ for EVERY run (not in git)
+    dir_archive="submissions",   # submissions/<date>/: the uploaded file + manifest (in git; written by --final)
     r_check_script="check_submission.R",  # also run the R check if Rscript is installed
     make_plots=True,
     run_backtest=True,
@@ -69,7 +73,7 @@ CFG = dict(
     # ------------------------------------- v3: multi-model ensemble (EMOS) --
     # Members = deterministic runs of independent weather centres (Open-Meteo Previous Runs API).
     # Model ids that do not exist / have no archive are skipped automatically
-    # (python check_ensemble_sources.py shows which ones work and their coverage).
+    # (python research/check_ensemble_sources.py shows which ones work and their coverage).
     ens_models=[
         "ecmwf_ifs025",                    # ECMWF IFS (physics)
         "ecmwf_aifs025_single",            # ECMWF AIFS (machine-learning model, archive shorter)

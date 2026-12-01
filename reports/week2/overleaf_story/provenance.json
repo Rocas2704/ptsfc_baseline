@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "path": "week1/output/backtest_20261104.csv",
+      "sha256": "0eedf684ec1186e35c7116940b80b779fd720445b0e8d41323de4e84f6612cfe"
+    },
+    {
+      "path": "week2/output/backtest_20261111.csv",
+      "sha256": "cba2560c4a3a138356dac0d39b7707d00c38d48d698de3ad52ccea8d3de472d1"
+    },
+    {
+      "path": "week2/output/weather_experiment/predictions.csv",
+      "sha256": "ac7bc13f8447d8b3bbad843648356f48fdc8ab0a3cf612e428e13f44252f73b6"
+    },
+    {
+      "path": "week2/output/workspace_validation/full_audit/training_audit.csv",
+      "sha256": "0bb13157adaff5368e71158473034dcbe001ba01342981e4fce581db039e89c7"
+    },
+    {
+      "path": "week2/docs/WORKSPACE_REVIEW.md",
+      "sha256": "e8602c69577b97fa795cea50b93df0f081964f5f20f48540a04443dffb339bc0"
+    },
+    {
+      "path": "ptsfc/models.py",
+      "sha256": "6c6f58cde36897d7dae9ea2f535524168a9a8fc8a31968b05e923e6c45b3ab08"
+    },
+    {
+      "path": "config.py",
+      "sha256": "f8ea45a18699b55032cfb547a7a6eb5431998b5eacaf72b99f910fe8708fa5ea"
+    }
+  ],
+  "bootstrap": {
+    "seed": 20261117,
+    "resamples": 12000,
+    "unit": "forecast origin / week",
+    "interval": "percentile 95%, exploratory"
+  },
+  "note": "Narrative motivations are reconstructed, not a contemporaneous decision record."
+}

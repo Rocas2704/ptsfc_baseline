@@ -1,0 +1,21 @@
+{
+  "cache_revision": "99c61d962f3f4ccac8eb207b758775b174a2d15a",
+  "cache_path": "data/dwd_01420_weather.pkl",
+  "cache_sha256": "c85c5282f84b13b95888c3eaf477e7d6eab35c0a871c53079f67037ef33bd252",
+  "archived_forecast_sha256": "ac7bc13f8447d8b3bbad843648356f48fdc8ab0a3cf612e428e13f44252f73b6",
+  "archived_submission_sha256": "b365372120d3345e8ab94f00742e8f030beb3956c2d0b831fd5c1ff14c374acb",
+  "archived_forecast_max_abs_error": {
+    "W0": 0.0,
+    "W1": 0.0,
+    "W2a": 0.0,
+    "W2c": 1.7763568394002505e-14,
+    "W2b": 3.126388037344441e-13
+  },
+  "weather_training_years": 10,
+  "weather_season_days": 30,
+  "weather_spread": {
+    "temperature": 1.0,
+    "wind": 1.0
+  },
+  "residuals": "in_sample"
+}

@@ -1,4 +1,9 @@
-numpy
-pandas
-matplotlib
-requests
+# Pinned so that all three team members produce bit-identical forecasts from the same data.
+# Update deliberately (one PR, re-run the tests) - the versions are recorded in every manifest.json.
+numpy==2.4.6
+pandas==3.1.0
+scipy==1.17.1
+matplotlib==3.11.2
+requests==2.34.2
+# only for research/ report builders:
+# reportlab==5.1.0

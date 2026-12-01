@@ -1,0 +1,11 @@
+target,model,n_common_cases,n_exact_matches
+temperature,W0,306,306
+temperature,W1,306,0
+temperature,W2a,306,0
+temperature,W2b,306,0
+temperature,W2c,306,0
+wind,W0,305,305
+wind,W1,305,4
+wind,W2a,305,4
+wind,W2b,305,4
+wind,W2c,305,2

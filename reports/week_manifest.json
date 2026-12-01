@@ -1,0 +1,1360 @@
+{
+  "description": "Artifact relocation only; hashes verify original saved contents. Paths inside historical reports and run metadata describe their original locations.",
+  "files": [
+    {
+      "original": "output/20261104_MyTeam.csv",
+      "current": "reports/week1/output/20261104_MyTeam.csv",
+      "sha256": "bd28369cec94456bf8e0661c1e8ca0a1711e33e47cf7f0a6799bda50edb3f0d3"
+    },
+    {
+      "original": "output/20261111_MyTeam.csv",
+      "current": "reports/week2/output/20261111_MyTeam.csv",
+      "sha256": "b365372120d3345e8ab94f00742e8f030beb3956c2d0b831fd5c1ff14c374acb"
+    },
+    {
+      "original": "output/all_models_20261104.csv",
+      "current": "reports/week1/output/all_models_20261104.csv",
+      "sha256": "7d0517a60b2b783a85f05ebf44d4efb96d3ae09b688f42512b90041d4020d0bc"
+    },
+    {
+      "original": "output/all_models_20261111.csv",
+      "current": "reports/week2/output/all_models_20261111.csv",
+      "sha256": "44aeeef632cd1ff709dfe807e70ce5b72b6a7691fb509625985858abb10ddc2f"
+    },
+    {
+      "original": "output/backtest_20261104.csv",
+      "current": "reports/week1/output/backtest_20261104.csv",
+      "sha256": "0eedf684ec1186e35c7116940b80b779fd720445b0e8d41323de4e84f6612cfe"
+    },
+    {
+      "original": "output/backtest_20261111.csv",
+      "current": "reports/week2/output/backtest_20261111.csv",
+      "sha256": "cba2560c4a3a138356dac0d39b7707d00c38d48d698de3ad52ccea8d3de472d1"
+    },
+    {
+      "original": "output/backtest_scores_20261104.csv",
+      "current": "reports/week1/output/backtest_scores_20261104.csv",
+      "sha256": "1b8accdb508c7db8c6a1131824cf8f6aff0be8aea7027eb7654268fdaefc3c46"
+    },
+    {
+      "original": "output/backtest_scores_20261111.csv",
+      "current": "reports/week2/output/backtest_scores_20261111.csv",
+      "sha256": "de5d2b0c8fbd1f951a52c66ac9c75aeae2ed0bfd7bf4cdb708ffe1967f290b35"
+    },
+    {
+      "original": "output/diagnostics/bias_by_horizon.png",
+      "current": "reports/week1/output/diagnostics/bias_by_horizon.png",
+      "sha256": "cee295d795c0e9387aceceaeab91596ada4e8669a2f0a8b0964bd66fb4479af1"
+    },
+    {
+      "original": "output/diagnostics/forecast_evaluation_20261104.csv",
+      "current": "reports/week1/output/diagnostics/forecast_evaluation_20261104.csv",
+      "sha256": "3dd95a0af520b8760474941421f75e8712090485d625a11fc1a1a703a51fa5ea"
+    },
+    {
+      "original": "output/diagnostics/forecast_evaluation_20261104.png",
+      "current": "reports/week1/output/diagnostics/forecast_evaluation_20261104.png",
+      "sha256": "9cf9d5563e923a1ae818a580bb14b2eaf6283d27386ff57b82f1940c9d48db06"
+    },
+    {
+      "original": "output/diagnostics/forecast_fan.png",
+      "current": "reports/week1/output/diagnostics/forecast_fan.png",
+      "sha256": "b64ce3112242c8143ef7189d60c476f025f01150267d2793cec463c2ce969887"
+    },
+    {
+      "original": "output/diagnostics/reliability.png",
+      "current": "reports/week1/output/diagnostics/reliability.png",
+      "sha256": "50542899123cec11d9184fb37cc30ff0e09855d124fc89cde07911cb0c9e6291"
+    },
+    {
+      "original": "output/diagnostics/rolling_quantile_score.png",
+      "current": "reports/week1/output/diagnostics/rolling_quantile_score.png",
+      "sha256": "7d5753864020b0107e4408217ceb0a143a95cab084cedb16703b6de5bd664ea1"
+    },
+    {
+      "original": "output/improved/20261111/20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/output/improved/20261111/20261111_MonteCarloMafia.csv",
+      "sha256": "2b6d98f1988e51b71b442661889a3321e004ed6da0bb9554eb2af50e1175ec88"
+    },
+    {
+      "original": "output/improved/20261111/backtest_predictions.csv",
+      "current": "reports/week3/output/improved/20261111/backtest_predictions.csv",
+      "sha256": "1e977607123b56a61c5a335338e21765b08209f6b20ea1d23fb436bac7ba0f5b"
+    },
+    {
+      "original": "output/improved/20261111/current_predictions.csv",
+      "current": "reports/week3/output/improved/20261111/current_predictions.csv",
+      "sha256": "dc90603eeebdd62b404713e934fd160c5cdafe1204f3f712902b0421316fe037"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/backtest_diagnostics.pdf",
+      "current": "reports/week3/output/improved/20261111/diagnostics/backtest_diagnostics.pdf",
+      "sha256": "814eac567c280771e01a4f7ac75f9aa7febbd3b7dc26e78a005c37dcc7692919"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/bias_by_horizon.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/bias_by_horizon.png",
+      "sha256": "73d9ec709dce577e1b384793280b4cc3097ac7453b84b7ef948ab641769a8341"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/coverage_over_time.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/coverage_over_time.png",
+      "sha256": "cf2f2e10aab96d46ed2c0f1df31585981fd99c3c1eb6f0c5ea564f81080009df"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/cumulative_paired_gain.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/cumulative_paired_gain.png",
+      "sha256": "6277618ec19c59e35648de3a3fc3641c21aedc1fc4d3104b8a1b41ab89eac52b"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/current_forecast.pdf",
+      "current": "reports/week3/output/improved/20261111/diagnostics/current_forecast.pdf",
+      "sha256": "1663e006877bb15648acd0e4a3a91a680f5613e343aafb630115976d6909a99c"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/current_forecast.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/current_forecast.png",
+      "sha256": "3eda806df094f2edc57d1b05dbbc3e0fee4ee3597603f453e176a999169f46a6"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/model_scores.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/model_scores.png",
+      "sha256": "73f3dde80faf903e527b609beb96a2f0dc450e2b637d88074b2c845ae86c4bcb"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/paired_scores.csv",
+      "current": "reports/week3/output/improved/20261111/diagnostics/paired_scores.csv",
+      "sha256": "fcc797d7be0a742c607fd55d4fda07d97ffc8e2398bb0ec721b9b9d854631a86"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/quantile_reliability.csv",
+      "current": "reports/week3/output/improved/20261111/diagnostics/quantile_reliability.csv",
+      "sha256": "93fa35f0a2d066214138e1495e5d3600cc7e09ecd4ebf3e717dd5d0f253b72f2"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/quantile_reliability.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/quantile_reliability.png",
+      "sha256": "138c000f332c54cfebc77812509bea59a4ecc96b725edeaad19b9d9ca524e8b9"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/rolling_quantile_score.png",
+      "current": "reports/week3/output/improved/20261111/diagnostics/rolling_quantile_score.png",
+      "sha256": "cd7e29b7a076b5753af97c86143bbd871504946e76c543b9e41b0a458dd94fb1"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/summary_all_available.csv",
+      "current": "reports/week3/output/improved/20261111/diagnostics/summary_all_available.csv",
+      "sha256": "c3a082b277b87c71f4b08783e6e358662887752acf7f50f01cba97deca86a1ce"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/summary_by_horizon.csv",
+      "current": "reports/week3/output/improved/20261111/diagnostics/summary_by_horizon.csv",
+      "sha256": "cc113fee1a0a2e7d57b3a74963abe6e999d1583c06266d3f4323637aba92da3f"
+    },
+    {
+      "original": "output/improved/20261111/diagnostics/summary_common_cases.csv",
+      "current": "reports/week3/output/improved/20261111/diagnostics/summary_common_cases.csv",
+      "sha256": "cfacaf205eb62f4d5861997baeae3cb4ff55fc4ef4b0d757ba4fcdd33e39a3b7"
+    },
+    {
+      "original": "output/improved/20261111/ensemble_members.csv",
+      "current": "reports/week3/output/improved/20261111/ensemble_members.csv",
+      "sha256": "002a90e63edced30ee21258459c2a6f32e9257adddeab24c42b67bd34cfb75bc"
+    },
+    {
+      "original": "output/improved/20261111/nwp_features.csv",
+      "current": "reports/week3/output/improved/20261111/nwp_features.csv",
+      "sha256": "4c6da43109b3cffc9c6e6102fc53892f405923b16cf9631db3229c11efbd8ae5"
+    },
+    {
+      "original": "output/improved/20261111/paired_comparison.csv",
+      "current": "reports/week3/output/improved/20261111/paired_comparison.csv",
+      "sha256": "28f39b9da760d482bc931f3c6255f66b8b168fab4ab9306f2071009c01b71fe1"
+    },
+    {
+      "original": "output/improved/20261111/paired_comparison_operational_period.csv",
+      "current": "reports/week3/output/improved/20261111/paired_comparison_operational_period.csv",
+      "sha256": "db2188a8599f64e7397d6b22c53375866a0ec374d8d6dd7a998a2866bb4cbefc"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_01_coverage.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_01_coverage.png",
+      "sha256": "f1905658146be6052fc92d071b0a4bb4cdf334bf5dd3f248e7a5cddd4fc2dea0"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_02_reliability.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_02_reliability.png",
+      "sha256": "336120785e1198a721c4fd76131217603041d6aab8a8f1821ef62ae6dfdce1b4"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_03_quantile_score.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_03_quantile_score.png",
+      "sha256": "da52d41157cef3b9d65b91b64e88d5fac95e415f85f7ac1fccce007577434bbe"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_04_backtest_36h.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_04_backtest_36h.png",
+      "sha256": "1f6fe0f65ac5237959cdb5af267cbd1fe93af86ac3b8cc11a492d77fb53912ab"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_04_backtest_36h_baseline.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_04_backtest_36h_baseline.png",
+      "sha256": "4056fa3808ec9a2a51e9f251a9529ca4e50c7de1ba91a65c2b10ef42ba8142b6"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/cal_05_backtest_36h_comparison.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/cal_05_backtest_36h_comparison.png",
+      "sha256": "c53091bc263b3a8057d3821dfe05b5731d27cdece25549d84b7ff12f5c54a6c3"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/comparison_backtest.csv",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/comparison_backtest.csv",
+      "sha256": "fdc04b09ac04f633373cc454bc82f9281f6f47d32cf795eb6c19b43eb586fd65"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/comparison_current.csv",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/comparison_current.csv",
+      "sha256": "51678c5508a061762574443cecfd3390893d987a00f43b55507f1575530c3b03"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/comparison_scores.csv",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/comparison_scores.csv",
+      "sha256": "d76b8a3ec344d61dda2d8ee322c0fd56dc0cd90007412606f806d545600a9ab0"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/fc_01_current_forecast.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/fc_01_current_forecast.png",
+      "sha256": "77b3e723bc8e74c7ef495a5ba38f61f4b1d4a8d09e282ac2d95bd02564d4bc35"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/pre_01_energy_series.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/pre_01_energy_series.png",
+      "sha256": "589a399dd099968d149d67be70d427b0bad1176a1284fe7091f68cb474c87051"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/pre_02_energy_target_slots.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/pre_02_energy_target_slots.png",
+      "sha256": "18597b8ad4b152edd7e26482fa0442bf196eea1176fadc1d55e45ee1da76cea5"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/pre_03_energy_regressors.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/pre_03_energy_regressors.png",
+      "sha256": "67fbdfe362c2eea3fe4da0a6af3cfc0bc6787714c5ec8c3893aaf45b97eccee2"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/pre_04_weather.png",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/pre_04_weather.png",
+      "sha256": "ce7e87a9bc1623fae1c8080f27f0832cee5e44f8e027fcc82a472bcae93f7eb2"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111/README.md",
+      "current": "reports/week3/output/improved/20261111/plots_20261111/README.md",
+      "sha256": "9ac6948528ea30d22ec713e6f7b9c35c763958e154bff916d888df1de292b687"
+    },
+    {
+      "original": "output/improved/20261111/plots_20261111.pdf",
+      "current": "reports/week3/output/improved/20261111/plots_20261111.pdf",
+      "sha256": "144200e6df08c784987c3c07c6bcb10eefa9e85e0fcb4464482f2047e86a644a"
+    },
+    {
+      "original": "output/improved/20261111/RESULTS.md",
+      "current": "reports/week3/output/improved/20261111/RESULTS.md",
+      "sha256": "8dc37c6b3b5714101adbde650713cf1c73e524611174f04b09761a91037e4a34"
+    },
+    {
+      "original": "output/improved/20261111/run.json",
+      "current": "reports/week3/output/improved/20261111/run.json",
+      "sha256": "937c25288b647d3692ad9f86cd17fe695550c26634f8ad9dbfb453789f1d7f34"
+    },
+    {
+      "original": "output/improved/20261111/selected_predictions.csv",
+      "current": "reports/week3/output/improved/20261111/selected_predictions.csv",
+      "sha256": "c74c8cd2926010dac2fbeba6038183f7a182d2aca9c115434192c8fefb82149e"
+    },
+    {
+      "original": "output/improved/20261111/selection.csv",
+      "current": "reports/week3/output/improved/20261111/selection.csv",
+      "sha256": "83b083b44587a44793080adf572fe798c574b80cc12f1e11aa926f49720d25ef"
+    },
+    {
+      "original": "output/improved/20261111/timing_audit.csv",
+      "current": "reports/week3/output/improved/20261111/timing_audit.csv",
+      "sha256": "13f50d8fc555682c0357ed2e8c56e8ae790982c4f504dae13f67c59cf5ce0a07"
+    },
+    {
+      "original": "output/improved/20261111/unavailable.csv",
+      "current": "reports/week3/output/improved/20261111/unavailable.csv",
+      "sha256": "adb274adc6450b8290c2a7334332ee833e75aeed9b6b49945658d8d08c863921"
+    },
+    {
+      "original": "output/plots_20261104/cal_01_coverage.png",
+      "current": "reports/week1/output/plots_20261104/cal_01_coverage.png",
+      "sha256": "940fa25b241ccdc4615bc13bd346023b57a045543c6936cc2955e294313328c4"
+    },
+    {
+      "original": "output/plots_20261104/cal_02_reliability.png",
+      "current": "reports/week1/output/plots_20261104/cal_02_reliability.png",
+      "sha256": "80bf3ba0a7a1a416bb3df75ce5bcc803bf4697776d89a3afbcdc9306d53d3fac"
+    },
+    {
+      "original": "output/plots_20261104/cal_03_quantile_score.png",
+      "current": "reports/week1/output/plots_20261104/cal_03_quantile_score.png",
+      "sha256": "1ca4b1e2dd29df0aa8441a149e2dae40e9d3758901aad6c8b107f0f4aea1cf3e"
+    },
+    {
+      "original": "output/plots_20261104/cal_04_backtest_36h.png",
+      "current": "reports/week1/output/plots_20261104/cal_04_backtest_36h.png",
+      "sha256": "6d58de3f08c39bb46de231d37672157565e8fba0387a1d58fa47034791c1045f"
+    },
+    {
+      "original": "output/plots_20261104/fc_01_current_forecast.png",
+      "current": "reports/week1/output/plots_20261104/fc_01_current_forecast.png",
+      "sha256": "f13c58084936bbe1826fe0c8d88c10393dd12d7ebe3ed9287215d71697f0f7f3"
+    },
+    {
+      "original": "output/plots_20261104/pre_01_energy_series.png",
+      "current": "reports/week1/output/plots_20261104/pre_01_energy_series.png",
+      "sha256": "07b7a040d396d08989beccd5a6cb37084d53997a2e5da69a83a935ee3a196d1f"
+    },
+    {
+      "original": "output/plots_20261104/pre_02_energy_target_slots.png",
+      "current": "reports/week1/output/plots_20261104/pre_02_energy_target_slots.png",
+      "sha256": "fd711816401d0f46aa5a3569b654b43cc40ace41e8f7aa314eb1ba1f20f012a7"
+    },
+    {
+      "original": "output/plots_20261104/pre_03_energy_regressors.png",
+      "current": "reports/week1/output/plots_20261104/pre_03_energy_regressors.png",
+      "sha256": "0231a1999a0ecf0bc497dfc44eda93ae9603f1b715b3d4cbea45d1ad17bfddf0"
+    },
+    {
+      "original": "output/plots_20261104/pre_04_weather.png",
+      "current": "reports/week1/output/plots_20261104/pre_04_weather.png",
+      "sha256": "89ee131d72417498ba24a940c46edb1fd59cd47c3f5e6a0b88fc7be9cd11eb67"
+    },
+    {
+      "original": "output/plots_20261104.pdf",
+      "current": "reports/week1/output/plots_20261104.pdf",
+      "sha256": "32ffd7fc82cd90958db942c8b1a8fc700e75f32b5ee1159966a4b03dc4c4ee16"
+    },
+    {
+      "original": "output/plots_20261111/cal_01_coverage.png",
+      "current": "reports/week2/output/plots_20261111/cal_01_coverage.png",
+      "sha256": "c11f53db98f6572784a2205432e70e6d9851f8aa238852f162d5969315a275e3"
+    },
+    {
+      "original": "output/plots_20261111/cal_02_reliability.png",
+      "current": "reports/week2/output/plots_20261111/cal_02_reliability.png",
+      "sha256": "109872c3a517cd868294d99d39eca39293851530f20ac5a2068ecf32214ab63f"
+    },
+    {
+      "original": "output/plots_20261111/cal_03_quantile_score.png",
+      "current": "reports/week2/output/plots_20261111/cal_03_quantile_score.png",
+      "sha256": "e6dcea0b897f0795b0d0aa8e3df50a9932553cea4adb58510314ec18128c243e"
+    },
+    {
+      "original": "output/plots_20261111/cal_04_backtest_36h.png",
+      "current": "reports/week2/output/plots_20261111/cal_04_backtest_36h.png",
+      "sha256": "550145fd07503c4caf4fbf03594d90492c437e772f8e331528aef14ed2e057a6"
+    },
+    {
+      "original": "output/plots_20261111/fc_01_current_forecast.png",
+      "current": "reports/week2/output/plots_20261111/fc_01_current_forecast.png",
+      "sha256": "115f538113e570c2c227338d4ba8ccc3c820545e15569bbf045b66b4b70841a9"
+    },
+    {
+      "original": "output/plots_20261111/pre_01_energy_series.png",
+      "current": "reports/week2/output/plots_20261111/pre_01_energy_series.png",
+      "sha256": "afe54c4edae4558115dfa5c45968a2997a5beb12dd9d4e2a7d87f15dbcf3ad8e"
+    },
+    {
+      "original": "output/plots_20261111/pre_02_energy_target_slots.png",
+      "current": "reports/week2/output/plots_20261111/pre_02_energy_target_slots.png",
+      "sha256": "7ae47efdf676851156beb7497c122efe12407c515a4856e789f62b9e20c9e6cd"
+    },
+    {
+      "original": "output/plots_20261111/pre_03_energy_regressors.png",
+      "current": "reports/week2/output/plots_20261111/pre_03_energy_regressors.png",
+      "sha256": "94121cf02a8801210785d2a9fa5c738209c12f9f190bc677a3d5977da679a819"
+    },
+    {
+      "original": "output/plots_20261111/pre_04_weather.png",
+      "current": "reports/week2/output/plots_20261111/pre_04_weather.png",
+      "sha256": "03d1e67db66c3f926a1b0177c90d01a797b15c5d0201c4b9649843a7be4ec3a9"
+    },
+    {
+      "original": "output/plots_20261111.pdf",
+      "current": "reports/week2/output/plots_20261111.pdf",
+      "sha256": "05e1f57ded6ed5dbe90260278e0b3c2c65c1b5a6bb248c1c95318a0afec90ef1"
+    },
+    {
+      "original": "output/weather_audit/paired_comparison.csv",
+      "current": "reports/week2/output/weather_audit/paired_comparison.csv",
+      "sha256": "285d32f705e65a0f6336c9c479dcce9d865403a96c7893ecd210a8dc9ec1dfd9"
+    },
+    {
+      "original": "output/weather_audit/PTSFC_energy_weather_experiment_report.pdf",
+      "current": "reports/week2/output/weather_audit/PTSFC_energy_weather_experiment_report.pdf",
+      "sha256": "1cff5084876a7c62910f4e7bc55ba754e4fe23042ef04ee836082a82ef1edcc7"
+    },
+    {
+      "original": "output/weather_audit/temperature_all_models_vs_W0.png",
+      "current": "reports/week2/output/weather_audit/temperature_all_models_vs_W0.png",
+      "sha256": "7fcb3820f65b71469530769c478d3dd4a5b479b5e6b46057214c47c25a6a1792"
+    },
+    {
+      "original": "output/weather_audit/temperature_controlled_comparisons.png",
+      "current": "reports/week2/output/weather_audit/temperature_controlled_comparisons.png",
+      "sha256": "708bf3df5a7f9118d8de53ac182ab7045a3d4e435edd723ec8fbd6132583de7b"
+    },
+    {
+      "original": "output/weather_audit/temperature_qs_comparison.png",
+      "current": "reports/week2/output/weather_audit/temperature_qs_comparison.png",
+      "sha256": "45f5ad78984709883ae14df308e4b6f38f097a6712e3a62b0fb4dea78c5e630d"
+    },
+    {
+      "original": "output/weather_audit/temperature_W1_cumulative.png",
+      "current": "reports/week2/output/weather_audit/temperature_W1_cumulative.png",
+      "sha256": "3ba45a104f570ab8015707f8e766879c62f5e9d92aa7595bc1c86f8a31eb73a9"
+    },
+    {
+      "original": "output/weather_audit/temperature_W2_cumulative.png",
+      "current": "reports/week2/output/weather_audit/temperature_W2_cumulative.png",
+      "sha256": "fb2bd91529ee76b8781e3ccf5947498e967340fbf2ef0aacb2b1b91ce1214857"
+    },
+    {
+      "original": "output/weather_audit/temperature_W2a_cumulative.png",
+      "current": "reports/week2/output/weather_audit/temperature_W2a_cumulative.png",
+      "sha256": "3d1c02d05f5b0044bbf8493687c921fbf1da415997899183e5fd7d00384e2012"
+    },
+    {
+      "original": "output/weather_audit/temperature_W2b_cumulative.png",
+      "current": "reports/week2/output/weather_audit/temperature_W2b_cumulative.png",
+      "sha256": "831c6196704d3c3372a3c2e9d74c54f58cef71e9522cc880cc42c42edd16fc07"
+    },
+    {
+      "original": "output/weather_audit/temperature_W2c_cumulative.png",
+      "current": "reports/week2/output/weather_audit/temperature_W2c_cumulative.png",
+      "sha256": "0b915a6cb20ddc0893851a7fd1acdf5fee2a960168e0bf625f8ee3c3e1aef05d"
+    },
+    {
+      "original": "output/weather_audit/temperature_weekly_QS.csv",
+      "current": "reports/week2/output/weather_audit/temperature_weekly_QS.csv",
+      "sha256": "f97b682dddf93eb47242d2073271a48f2e111a66f04134802acfb5943e82b2b6"
+    },
+    {
+      "original": "output/weather_audit/training_audit.csv",
+      "current": "reports/week2/output/weather_audit/training_audit.csv",
+      "sha256": "a0f1ff53097dac1fe2774e5ece05168a806a0a92f54bc1873c790e21fd152d8e"
+    },
+    {
+      "original": "output/weather_audit/weather_summary_for_report.csv",
+      "current": "reports/week2/output/weather_audit/weather_summary_for_report.csv",
+      "sha256": "9b3ff98a7eb684cc2e8d1e88cf30acca3c7719a205e5d3a7e0ef36f8e00f913c"
+    },
+    {
+      "original": "output/weather_audit/wind_all_models_vs_W0.png",
+      "current": "reports/week2/output/weather_audit/wind_all_models_vs_W0.png",
+      "sha256": "656e5197da5c96d63e9bf872d9285c102fb45a5f63579a5449f178bb09e5ff04"
+    },
+    {
+      "original": "output/weather_audit/wind_controlled_comparisons.png",
+      "current": "reports/week2/output/weather_audit/wind_controlled_comparisons.png",
+      "sha256": "b8468ce836daedd78510b5530d9ec666b5c16be68d95471775c365948d982fe8"
+    },
+    {
+      "original": "output/weather_audit/wind_qs_comparison.png",
+      "current": "reports/week2/output/weather_audit/wind_qs_comparison.png",
+      "sha256": "9d72b9308e6d32b962c467cfa84575e41fef22fc497af93144df741b4f0f447f"
+    },
+    {
+      "original": "output/weather_audit/wind_W1_cumulative.png",
+      "current": "reports/week2/output/weather_audit/wind_W1_cumulative.png",
+      "sha256": "afa65d964bb28487aaca05991f2716ec7f9038c0bc8f3356dfb94f4ddb23d3ba"
+    },
+    {
+      "original": "output/weather_audit/wind_W2_cumulative.png",
+      "current": "reports/week2/output/weather_audit/wind_W2_cumulative.png",
+      "sha256": "e9714319ce4ea48b44afe5e7602ba389b52249b5e67de22725854e91313c406a"
+    },
+    {
+      "original": "output/weather_audit/wind_W2a_cumulative.png",
+      "current": "reports/week2/output/weather_audit/wind_W2a_cumulative.png",
+      "sha256": "9fa40fff49e392aef0cb88df91b6edc60a138002a4462f5fde974375e0b397f0"
+    },
+    {
+      "original": "output/weather_audit/wind_W2b_cumulative.png",
+      "current": "reports/week2/output/weather_audit/wind_W2b_cumulative.png",
+      "sha256": "df7a77e8253d304249fa0dadffd7aa8a21d9277a91b8364dec4a1839dbadc73b"
+    },
+    {
+      "original": "output/weather_audit/wind_W2c_cumulative.png",
+      "current": "reports/week2/output/weather_audit/wind_W2c_cumulative.png",
+      "sha256": "5200fa52cbf264ffb1c40824fd762999ec21245cc201dbf41fc5ebe55c5b108d"
+    },
+    {
+      "original": "output/weather_audit/wind_weekly_QS.csv",
+      "current": "reports/week2/output/weather_audit/wind_weekly_QS.csv",
+      "sha256": "861df25f79fa0db298f9195bd400030b6bd74d78c92ce27a16f288f94913cbcd"
+    },
+    {
+      "original": "output/weather_experiment/by_horizon.csv",
+      "current": "reports/week2/output/weather_experiment/by_horizon.csv",
+      "sha256": "403187f74449091fca26d3e6dcb7f801346e7cbbd4cf53d461def68affca9f28"
+    },
+    {
+      "original": "output/weather_experiment/predictions.csv",
+      "current": "reports/week2/output/weather_experiment/predictions.csv",
+      "sha256": "ac7bc13f8447d8b3bbad843648356f48fdc8ab0a3cf612e428e13f44252f73b6"
+    },
+    {
+      "original": "output/weather_experiment/summary.csv",
+      "current": "reports/week2/output/weather_experiment/summary.csv",
+      "sha256": "1ef7640610202cb52ef19214512df50de52e151beb12abc534721382706234e3"
+    },
+    {
+      "original": "output/workspace_validation/audit/paired_comparison.csv",
+      "current": "reports/week2/output/workspace_validation/audit/paired_comparison.csv",
+      "sha256": "dcfea6651e4f20295e42f9b8669124230e2e5ef467cf0eec3b07f4e00cca38b4"
+    },
+    {
+      "original": "output/workspace_validation/audit/PTSFC_energy_weather_experiment_report.pdf",
+      "current": "reports/week2/output/workspace_validation/audit/PTSFC_energy_weather_experiment_report.pdf",
+      "sha256": "be12e607295f445ee87b31adbb9f50edd77e23ac791e4ffc4777febabcb48058"
+    },
+    {
+      "original": "output/workspace_validation/audit/temperature_all_models_vs_W0.png",
+      "current": "reports/week2/output/workspace_validation/audit/temperature_all_models_vs_W0.png",
+      "sha256": "d29479dabdea06c4a5f7baf32bf390edf5ae889747faa6d215302828421c5d87"
+    },
+    {
+      "original": "output/workspace_validation/audit/temperature_controlled_comparisons.png",
+      "current": "reports/week2/output/workspace_validation/audit/temperature_controlled_comparisons.png",
+      "sha256": "ade2b6e6acb3e6797ec94bbb152edd79f5290141076c7abb98ba6cbb8b571526"
+    },
+    {
+      "original": "output/workspace_validation/audit/temperature_cumulative_comparison.png",
+      "current": "reports/week2/output/workspace_validation/audit/temperature_cumulative_comparison.png",
+      "sha256": "7310fbfcc3f21c11d6ba95095e4ed07e7726a53201634f60135f1ec1c8bb6554"
+    },
+    {
+      "original": "output/workspace_validation/audit/temperature_qs_comparison.png",
+      "current": "reports/week2/output/workspace_validation/audit/temperature_qs_comparison.png",
+      "sha256": "1b771b7214b57e42ecb7741341a65187c32de205f44e228b1d2d6dfbd065e820"
+    },
+    {
+      "original": "output/workspace_validation/audit/temperature_weekly_QS.csv",
+      "current": "reports/week2/output/workspace_validation/audit/temperature_weekly_QS.csv",
+      "sha256": "c0c3c389668d60fa5e22ea8249216f7feb3bc8c4f3369bbf8c8b988bbb9812e0"
+    },
+    {
+      "original": "output/workspace_validation/audit/training_audit.csv",
+      "current": "reports/week2/output/workspace_validation/audit/training_audit.csv",
+      "sha256": "37f2491e400f238afabe5df353fecf3ed3b5865b7bbb8b007825bbb7905f4748"
+    },
+    {
+      "original": "output/workspace_validation/audit/weather_summary_for_report.csv",
+      "current": "reports/week2/output/workspace_validation/audit/weather_summary_for_report.csv",
+      "sha256": "2cf8ba4a95363d1e238163dc20af535baabe18006eeb2c089af4b43683cb3c13"
+    },
+    {
+      "original": "output/workspace_validation/audit/wind_all_models_vs_W0.png",
+      "current": "reports/week2/output/workspace_validation/audit/wind_all_models_vs_W0.png",
+      "sha256": "b04453d32e793ce7781e0c0e4ace1cf0f6a47cf46186cfc2416ffaa61b88d30d"
+    },
+    {
+      "original": "output/workspace_validation/audit/wind_controlled_comparisons.png",
+      "current": "reports/week2/output/workspace_validation/audit/wind_controlled_comparisons.png",
+      "sha256": "6efbbd203e24a33e24307dc4a6a38b17e435169553ff1799396bb2a350f39f24"
+    },
+    {
+      "original": "output/workspace_validation/audit/wind_cumulative_comparison.png",
+      "current": "reports/week2/output/workspace_validation/audit/wind_cumulative_comparison.png",
+      "sha256": "86e75122b4036a2d4a16ad0092077be092d4680901eb41a3dc782c72f3275c56"
+    },
+    {
+      "original": "output/workspace_validation/audit/wind_qs_comparison.png",
+      "current": "reports/week2/output/workspace_validation/audit/wind_qs_comparison.png",
+      "sha256": "c61b7260a34b0cd9635af3784dae7c174a061626854e09a59cfa267a00820c17"
+    },
+    {
+      "original": "output/workspace_validation/audit/wind_weekly_QS.csv",
+      "current": "reports/week2/output/workspace_validation/audit/wind_weekly_QS.csv",
+      "sha256": "412feed269acf9af4f21e27a60e2094a43ab868c87cbc1c33221ba703542455a"
+    },
+    {
+      "original": "output/workspace_validation/crossing.csv",
+      "current": "reports/week2/output/workspace_validation/crossing.csv",
+      "sha256": "5fc1b792c6acd4641816aae1215a9a00aa071612e9545a1e0ad24c7ebefedebc"
+    },
+    {
+      "original": "output/workspace_validation/experiment/by_horizon.csv",
+      "current": "reports/week2/output/workspace_validation/experiment/by_horizon.csv",
+      "sha256": "1186fee1e6c85a2b605176ff4b7509b5845154a7762c41606ccb2ab2b059145d"
+    },
+    {
+      "original": "output/workspace_validation/experiment/predictions.csv",
+      "current": "reports/week2/output/workspace_validation/experiment/predictions.csv",
+      "sha256": "bc302d9c0ba63fe5d51c70518dddd09237a1d5cd264a056349f06c7aa76c8c22"
+    },
+    {
+      "original": "output/workspace_validation/experiment/run.json",
+      "current": "reports/week2/output/workspace_validation/experiment/run.json",
+      "sha256": "7c2bd9be2d849e6e380028d0e28b66cd3c1b18935c02b9893772401bd8fe86e6"
+    },
+    {
+      "original": "output/workspace_validation/experiment/summary.csv",
+      "current": "reports/week2/output/workspace_validation/experiment/summary.csv",
+      "sha256": "6c7250ece30cf318a43a885a95530b1af6c6a56d17fd908530ed89d7f0123e2e"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/paired_comparison.csv",
+      "current": "reports/week2/output/workspace_validation/full_audit/paired_comparison.csv",
+      "sha256": "285d32f705e65a0f6336c9c479dcce9d865403a96c7893ecd210a8dc9ec1dfd9"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/PTSFC_energy_weather_experiment_report.pdf",
+      "current": "reports/week2/output/workspace_validation/full_audit/PTSFC_energy_weather_experiment_report.pdf",
+      "sha256": "738f63d1b2a47147cd601663043e70d0e622f80d44bcd73de32ca18d4412274f"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/temperature_all_models_vs_W0.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/temperature_all_models_vs_W0.png",
+      "sha256": "7fcb3820f65b71469530769c478d3dd4a5b479b5e6b46057214c47c25a6a1792"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/temperature_controlled_comparisons.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/temperature_controlled_comparisons.png",
+      "sha256": "708bf3df5a7f9118d8de53ac182ab7045a3d4e435edd723ec8fbd6132583de7b"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/temperature_cumulative_comparison.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/temperature_cumulative_comparison.png",
+      "sha256": "4160bcc6e6d7de31a1744cd97e110c818b6633bbe5f2c1979e821e36e5d4bc7d"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/temperature_qs_comparison.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/temperature_qs_comparison.png",
+      "sha256": "45f5ad78984709883ae14df308e4b6f38f097a6712e3a62b0fb4dea78c5e630d"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/temperature_weekly_QS.csv",
+      "current": "reports/week2/output/workspace_validation/full_audit/temperature_weekly_QS.csv",
+      "sha256": "f97b682dddf93eb47242d2073271a48f2e111a66f04134802acfb5943e82b2b6"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/training_audit.csv",
+      "current": "reports/week2/output/workspace_validation/full_audit/training_audit.csv",
+      "sha256": "0bb13157adaff5368e71158473034dcbe001ba01342981e4fce581db039e89c7"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/weather_summary_for_report.csv",
+      "current": "reports/week2/output/workspace_validation/full_audit/weather_summary_for_report.csv",
+      "sha256": "9b3ff98a7eb684cc2e8d1e88cf30acca3c7719a205e5d3a7e0ef36f8e00f913c"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/wind_all_models_vs_W0.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/wind_all_models_vs_W0.png",
+      "sha256": "656e5197da5c96d63e9bf872d9285c102fb45a5f63579a5449f178bb09e5ff04"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/wind_controlled_comparisons.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/wind_controlled_comparisons.png",
+      "sha256": "b8468ce836daedd78510b5530d9ec666b5c16be68d95471775c365948d982fe8"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/wind_cumulative_comparison.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/wind_cumulative_comparison.png",
+      "sha256": "8040ad5ee6f8e28c46eeacd55f3674656594d45fa357ec6fa45fdf21851d7c4e"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/wind_qs_comparison.png",
+      "current": "reports/week2/output/workspace_validation/full_audit/wind_qs_comparison.png",
+      "sha256": "9d72b9308e6d32b962c467cfa84575e41fef22fc497af93144df741b4f0f447f"
+    },
+    {
+      "original": "output/workspace_validation/full_audit/wind_weekly_QS.csv",
+      "current": "reports/week2/output/workspace_validation/full_audit/wind_weekly_QS.csv",
+      "sha256": "861df25f79fa0db298f9195bd400030b6bd74d78c92ce27a16f288f94913cbcd"
+    },
+    {
+      "original": "output/workspace_validation/full_experiment/by_horizon.csv",
+      "current": "reports/week2/output/workspace_validation/full_experiment/by_horizon.csv",
+      "sha256": "f34b8bd06d42aa16b54d3098df01dfe5f26ed1524aa67ec1fee970c67664bd65"
+    },
+    {
+      "original": "output/workspace_validation/full_experiment/predictions.csv",
+      "current": "reports/week2/output/workspace_validation/full_experiment/predictions.csv",
+      "sha256": "b94f29a47520115fc347603734dd10a444b137a42abc87b03a618fc95c5ae7c0"
+    },
+    {
+      "original": "output/workspace_validation/full_experiment/run.json",
+      "current": "reports/week2/output/workspace_validation/full_experiment/run.json",
+      "sha256": "a6e2e5be3192439f0149c9cf30edc6b27b799023c3d00b91f4b8d1ebcf32d48c"
+    },
+    {
+      "original": "output/workspace_validation/full_experiment/summary.csv",
+      "current": "reports/week2/output/workspace_validation/full_experiment/summary.csv",
+      "sha256": "c7ada3db58d76d656f4aef66bce47c992195e69d27f8a6f9601fa1886c8646db"
+    },
+    {
+      "original": "archive/20261104_MyTeam.csv",
+      "current": "reports/week1/archive/20261104_MyTeam.csv",
+      "sha256": "bd28369cec94456bf8e0661c1e8ca0a1711e33e47cf7f0a6799bda50edb3f0d3"
+    },
+    {
+      "original": "archive/20261111_MyTeam.csv",
+      "current": "reports/week2/archive/20261111_MyTeam.csv",
+      "sha256": "b365372120d3345e8ab94f00742e8f030beb3956c2d0b831fd5c1ff14c374acb"
+    },
+    {
+      "original": "archive/improved/20261111/20261110T125955Z_20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/archive/improved/20261111/20261110T125955Z_20261111_MonteCarloMafia.csv",
+      "sha256": "e7ff2bdd387dc1036351aef7d0840fdef36253e97cd35e661db60e7009564954"
+    },
+    {
+      "original": "archive/improved/20261111/20261110T130459Z_20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/archive/improved/20261111/20261110T130459Z_20261111_MonteCarloMafia.csv",
+      "sha256": "d133b314bdb59022dc69bfa03aa2261bcd56ab06d5078042c9bd38b05d010c29"
+    },
+    {
+      "original": "archive/improved/20261111/20261110T130704Z_20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/archive/improved/20261111/20261110T130704Z_20261111_MonteCarloMafia.csv",
+      "sha256": "2b6d98f1988e51b71b442661889a3321e004ed6da0bb9554eb2af50e1175ec88"
+    },
+    {
+      "original": "archive/improved/20261111/20261110T130910Z_20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/archive/improved/20261111/20261110T130910Z_20261111_MonteCarloMafia.csv",
+      "sha256": "2b6d98f1988e51b71b442661889a3321e004ed6da0bb9554eb2af50e1175ec88"
+    },
+    {
+      "original": "archive/improved/20261111/20261110T130910Z_20261111_MonteCarloMafia.json",
+      "current": "reports/week3/archive/improved/20261111/20261110T130910Z_20261111_MonteCarloMafia.json",
+      "sha256": "937c25288b647d3692ad9f86cd17fe695550c26634f8ad9dbfb453789f1d7f34"
+    },
+    {
+      "original": "data/nwp/007e815ca71db25037d9211eb4731b9a04449a1e5ddff684e94aca0182d4b5dd.json",
+      "current": "reports/week3/data/nwp/007e815ca71db25037d9211eb4731b9a04449a1e5ddff684e94aca0182d4b5dd.json",
+      "sha256": "1d9bd432827cd8aa2abcc55bb18958f6285cd7e4a1c26e159f664d72a1985773"
+    },
+    {
+      "original": "data/nwp/01415da678608b75a269a0598c845dec757b0d69f02b659fcabfa7b7a66cb327.json",
+      "current": "reports/week3/data/nwp/01415da678608b75a269a0598c845dec757b0d69f02b659fcabfa7b7a66cb327.json",
+      "sha256": "ac3e4fc7ffbea665bcca23943c1b4be5914515e627d76e467de7e1d4ad25e860"
+    },
+    {
+      "original": "data/nwp/08df383b6bb933aef5821b72114f6b7326d91ad636cb4c3f5b0314a1ec37d25b.json",
+      "current": "reports/week3/data/nwp/08df383b6bb933aef5821b72114f6b7326d91ad636cb4c3f5b0314a1ec37d25b.json",
+      "sha256": "4a72d4e4a32a0d44ac98a2a1787494c9c174904ed614393b2bf9da3fba497cfc"
+    },
+    {
+      "original": "data/nwp/099b2a1ce3fc2e0e5e4e2cc7c87e1e5a00dc2a9b8be8f56013bcbf4831773768.json",
+      "current": "reports/week3/data/nwp/099b2a1ce3fc2e0e5e4e2cc7c87e1e5a00dc2a9b8be8f56013bcbf4831773768.json",
+      "sha256": "fe74000e909de460d8fd3921303634dceb1f97736b756e4a646e5b6c62938d4a"
+    },
+    {
+      "original": "data/nwp/0f6b41731d6397dd1437b171b8618e473ed42e0d516ec328260028bfe4d86a37.json",
+      "current": "reports/week3/data/nwp/0f6b41731d6397dd1437b171b8618e473ed42e0d516ec328260028bfe4d86a37.json",
+      "sha256": "f55da7bb045d04eaae9fd88a1e7fdf72dd95a582d365bc99262214772bef112b"
+    },
+    {
+      "original": "data/nwp/0fd8b81c396445d195f84505c6537d594a7c70d22e239d31af41bf43d1741695.json",
+      "current": "reports/week3/data/nwp/0fd8b81c396445d195f84505c6537d594a7c70d22e239d31af41bf43d1741695.json",
+      "sha256": "826f688bca18adc2a900361a8d8b17054433422c21a76bf21343afc1b21543a8"
+    },
+    {
+      "original": "data/nwp/10f6da3a3e8c4325b07ddc44822a8b5478e747f226597c8c98bc8980be263188.json",
+      "current": "reports/week3/data/nwp/10f6da3a3e8c4325b07ddc44822a8b5478e747f226597c8c98bc8980be263188.json",
+      "sha256": "4d8bab1f26d3b6007fb9b5a59a52ae06fdf333c5953ad76dbe51700b4416b5d1"
+    },
+    {
+      "original": "data/nwp/112ea104205bb5c81f114e1f06dc59f7978acf007930c15d0713b20c2dc52b7f.json",
+      "current": "reports/week3/data/nwp/112ea104205bb5c81f114e1f06dc59f7978acf007930c15d0713b20c2dc52b7f.json",
+      "sha256": "bf119fb3145ebfb47e813ebc0b8e7f1009a51ee566b8b425bf7fcd5c364e83a8"
+    },
+    {
+      "original": "data/nwp/1c62ab8078ea8d63f6b505d4d270fc81685eb82eaf89addce1a8cc12530e9dbf.json",
+      "current": "reports/week3/data/nwp/1c62ab8078ea8d63f6b505d4d270fc81685eb82eaf89addce1a8cc12530e9dbf.json",
+      "sha256": "39cb0438e3b8037adea55a561c240c49465e37ac52eb380a529eb189669b70aa"
+    },
+    {
+      "original": "data/nwp/1e1218672d96b5cda9c93a2c346f75c45327594381fbac2c71e9df7e85df96c4.json",
+      "current": "reports/week3/data/nwp/1e1218672d96b5cda9c93a2c346f75c45327594381fbac2c71e9df7e85df96c4.json",
+      "sha256": "67e8740ebaf7e2c16f078d828ec441d09345343b7b6e213f4e6b883a28de33fc"
+    },
+    {
+      "original": "data/nwp/24697a4034aae7dd010e657128c925c26746e0ffd5544a3d2e2f88ce8c8576dc.json",
+      "current": "reports/week3/data/nwp/24697a4034aae7dd010e657128c925c26746e0ffd5544a3d2e2f88ce8c8576dc.json",
+      "sha256": "c12af5a5bf899cc85e31c45602a6f7dfc39e27bd92d4156a7251a5097a4e0f46"
+    },
+    {
+      "original": "data/nwp/2f4880c0957bd2b789068bcafd8a8b102deb1d72d4e294ad57dd22c8f2633f5e.json",
+      "current": "reports/week3/data/nwp/2f4880c0957bd2b789068bcafd8a8b102deb1d72d4e294ad57dd22c8f2633f5e.json",
+      "sha256": "2f06c55c9d2c2778ef88f76c4dc23a29b89339e51a26cce042976731e3850585"
+    },
+    {
+      "original": "data/nwp/30cefc5b0818e002ca98eb7fd77f86be636aedc5b2ddce80b2b66f353729ecb5.json",
+      "current": "reports/week3/data/nwp/30cefc5b0818e002ca98eb7fd77f86be636aedc5b2ddce80b2b66f353729ecb5.json",
+      "sha256": "9c75aa27f0e0a177918d8c29362d839381d98575adb8493ca833ec6f6dc22b81"
+    },
+    {
+      "original": "data/nwp/3231f72f069b68eb19f9667f3c276136184f2e7cd9afb4f9430ca2f3a78d75e6.json",
+      "current": "reports/week3/data/nwp/3231f72f069b68eb19f9667f3c276136184f2e7cd9afb4f9430ca2f3a78d75e6.json",
+      "sha256": "44ed3c229842c0acf77f4a96cda763e7b7f3b69df457000a4afa60cbd5481877"
+    },
+    {
+      "original": "data/nwp/3265d46997b091007e0796c0f338ad060fbd612d5707d218c44c34026b729a63.json",
+      "current": "reports/week3/data/nwp/3265d46997b091007e0796c0f338ad060fbd612d5707d218c44c34026b729a63.json",
+      "sha256": "ae84bf13091a4895499fd7144850fa1419820b5145b35c8d6f646787b4b5c492"
+    },
+    {
+      "original": "data/nwp/34767987b9f88600d560df403a01d6b0edc16b340f8c859cc2bd1d8370728a51.json",
+      "current": "reports/week3/data/nwp/34767987b9f88600d560df403a01d6b0edc16b340f8c859cc2bd1d8370728a51.json",
+      "sha256": "00e0a8cde513eb24bb8aabf0961e1f81bcac4d75a280e8d4b1bd632f795fe3d4"
+    },
+    {
+      "original": "data/nwp/3b755feab63f0e431efc04931d99c2b8402ce1cd028ee296f2221bcab44437b4.json",
+      "current": "reports/week3/data/nwp/3b755feab63f0e431efc04931d99c2b8402ce1cd028ee296f2221bcab44437b4.json",
+      "sha256": "99e4ab860d6552ab31516be5e9b8ef27b789e203d7e3ce3322bb579c503112ea"
+    },
+    {
+      "original": "data/nwp/3d1637969e0be011b6b62677feb44233aab13c678fe374731ac564f12996c7a7.json",
+      "current": "reports/week3/data/nwp/3d1637969e0be011b6b62677feb44233aab13c678fe374731ac564f12996c7a7.json",
+      "sha256": "10101391a1fdf6a98e8cdfa482a8d85e321ab060bd1088fa96207b3363b58a30"
+    },
+    {
+      "original": "data/nwp/3e747867c7dd55941e86c73ce4de3a3a1852b40baf7dac14d8c857abadbd3fb8.json",
+      "current": "reports/week3/data/nwp/3e747867c7dd55941e86c73ce4de3a3a1852b40baf7dac14d8c857abadbd3fb8.json",
+      "sha256": "2d3f83414bf1224a68603de72cb076c57ace7b573b6053829defe8d869c701f8"
+    },
+    {
+      "original": "data/nwp/3f861a72ebca5b5fb20cb22043ae9bdca433c629ff86698e653908211caa2c48.json",
+      "current": "reports/week3/data/nwp/3f861a72ebca5b5fb20cb22043ae9bdca433c629ff86698e653908211caa2c48.json",
+      "sha256": "cdcacf696d28d2df3e72ea76325bd88c09c24e0eaed73b501d6016a4d84104b7"
+    },
+    {
+      "original": "data/nwp/413403934252698344ba808dec4eb890d26cf3f331639d11bae7fa9064d508a6.json",
+      "current": "reports/week3/data/nwp/413403934252698344ba808dec4eb890d26cf3f331639d11bae7fa9064d508a6.json",
+      "sha256": "4408d1a680614dda44561538c9721ce3a93685bc7beec8ae380a3b6518541954"
+    },
+    {
+      "original": "data/nwp/4293bc6a38615dce5e66ba47ec5203acc1f5660e83a970c22d84238732d19ed9.json",
+      "current": "reports/week3/data/nwp/4293bc6a38615dce5e66ba47ec5203acc1f5660e83a970c22d84238732d19ed9.json",
+      "sha256": "3ba221798f3b42ad75c437dca48e519c5648362a4d58ec6e3588b707b0767d31"
+    },
+    {
+      "original": "data/nwp/4696206d8603113fd8bd052c731a4ac754d64e503c69dfb1c85f43b083a45d40.json",
+      "current": "reports/week3/data/nwp/4696206d8603113fd8bd052c731a4ac754d64e503c69dfb1c85f43b083a45d40.json",
+      "sha256": "4fbea634d18eba366806f5384684653840b83600060fed77451d5f0353891cb0"
+    },
+    {
+      "original": "data/nwp/4752684420d557f109a6717d10a53076177606f4c96c4edae226a92bb3f218eb.json",
+      "current": "reports/week3/data/nwp/4752684420d557f109a6717d10a53076177606f4c96c4edae226a92bb3f218eb.json",
+      "sha256": "884cd47196bb265a88fc89ee17599dbc175b8f22279b21b703f379e052a65ff7"
+    },
+    {
+      "original": "data/nwp/49f867fbbad883fee29a4d1a5768f1ff2da8f7ed14ff624d312191cd0a8e8a0c.json",
+      "current": "reports/week3/data/nwp/49f867fbbad883fee29a4d1a5768f1ff2da8f7ed14ff624d312191cd0a8e8a0c.json",
+      "sha256": "20a0670143106378d76abf2f6dbeceb4db0ae6a549ec6e735af3e40a9a0050cc"
+    },
+    {
+      "original": "data/nwp/50dbce5f672f05ad6a828c6fa6c158bc7a41aacb4ef5d17f33f194b09367beca.json",
+      "current": "reports/week3/data/nwp/50dbce5f672f05ad6a828c6fa6c158bc7a41aacb4ef5d17f33f194b09367beca.json",
+      "sha256": "38ef69123639038a9dcdf9028f4463033ab091ebdff136e7cc2f9255b0c3e37c"
+    },
+    {
+      "original": "data/nwp/512444673b9d5d0882cc5d7b9e589d2832b31f1d02dc6a54e50834cfca7e8a85.json",
+      "current": "reports/week3/data/nwp/512444673b9d5d0882cc5d7b9e589d2832b31f1d02dc6a54e50834cfca7e8a85.json",
+      "sha256": "ab2e2e41f97617d7e55dec15e297b054e82c465bc900570a7622ff18ede01dac"
+    },
+    {
+      "original": "data/nwp/5206e71521793924060993a563fcf3d491c6e6c4b8cc12913654ec935d512715.json",
+      "current": "reports/week3/data/nwp/5206e71521793924060993a563fcf3d491c6e6c4b8cc12913654ec935d512715.json",
+      "sha256": "8b47107559793bace156a714a51a0bf9a64d8142fd7e3523ae9f2abe1413077c"
+    },
+    {
+      "original": "data/nwp/5479a1a10acf8f1fd0c23b35e0cf0abb83d2e0b7cbac482f373f87a09281dc1f.json",
+      "current": "reports/week3/data/nwp/5479a1a10acf8f1fd0c23b35e0cf0abb83d2e0b7cbac482f373f87a09281dc1f.json",
+      "sha256": "ed61b4258d9336a8da9bed0fe157d2e6027821864ff8af20205751d6db800ab9"
+    },
+    {
+      "original": "data/nwp/54c0c3c4b7c627190ef05cf4e2a0890b25be11efa1e444d9c614749649113aae.json",
+      "current": "reports/week3/data/nwp/54c0c3c4b7c627190ef05cf4e2a0890b25be11efa1e444d9c614749649113aae.json",
+      "sha256": "54e3e3b0152ebbf9178ccbbfcf04550f3e15a4d0de9ff213470a14fc0aa92da3"
+    },
+    {
+      "original": "data/nwp/5868598c0632994ab3a60e4246ecd27a3b329179d64fad86f7da73597fab981e.json",
+      "current": "reports/week3/data/nwp/5868598c0632994ab3a60e4246ecd27a3b329179d64fad86f7da73597fab981e.json",
+      "sha256": "f6ea1b3d63044aa7ad3b7f802b66411aede1c730f71cb0cc0e2e8ef77b4d37c9"
+    },
+    {
+      "original": "data/nwp/5f881cb3b038e19b3143c924c8d07b3799cce681574e155edddbe8ed0b7e6ddc.json",
+      "current": "reports/week3/data/nwp/5f881cb3b038e19b3143c924c8d07b3799cce681574e155edddbe8ed0b7e6ddc.json",
+      "sha256": "9bcade1560d09e532c4043ecefce2c334ab7e9d437f4ec4270e5766e058bb593"
+    },
+    {
+      "original": "data/nwp/60e1e43776fde0fe61e55f230c988913121e6f8bad4fda13694f0a4b4997efbc.json",
+      "current": "reports/week3/data/nwp/60e1e43776fde0fe61e55f230c988913121e6f8bad4fda13694f0a4b4997efbc.json",
+      "sha256": "8fea8d77ab2cbd0ea4416bcacc952f5c7e32818262e0bcc97dcd31b91380982b"
+    },
+    {
+      "original": "data/nwp/647094b0ba44287324ccede6891e614b2df73054a8ff870d0796dc81f00f3980.json",
+      "current": "reports/week3/data/nwp/647094b0ba44287324ccede6891e614b2df73054a8ff870d0796dc81f00f3980.json",
+      "sha256": "91e8c4820a9c671b8ec89e05ec264e95db549290e4783e653ad8bb4000b0d663"
+    },
+    {
+      "original": "data/nwp/6a75b1d27bf5b65f6ebf57584faf84845593f7d3ecdd3d0ccc89d49438bc14a6.json",
+      "current": "reports/week3/data/nwp/6a75b1d27bf5b65f6ebf57584faf84845593f7d3ecdd3d0ccc89d49438bc14a6.json",
+      "sha256": "ee45a9810870e0a53f5e6a134259145fefa9f31dcb71583fc746eee45566325b"
+    },
+    {
+      "original": "data/nwp/6ca2f54272a055ab22c35d79597c98e815fe52632b20f91231b08c0a41b8c33f.json",
+      "current": "reports/week3/data/nwp/6ca2f54272a055ab22c35d79597c98e815fe52632b20f91231b08c0a41b8c33f.json",
+      "sha256": "196b03ba23ddccd2c8756811b41f18fee28c00f61eac13a5224350b02fb39480"
+    },
+    {
+      "original": "data/nwp/6cd2b7d89c3bb4866b771fa91d5d533a8f8a4b48d35f88dc7b2ea23a669ffe10.json",
+      "current": "reports/week3/data/nwp/6cd2b7d89c3bb4866b771fa91d5d533a8f8a4b48d35f88dc7b2ea23a669ffe10.json",
+      "sha256": "f71daa692b7dafdb8dd03d628c893f09f8c81a730ee4232f347ed224123a74cf"
+    },
+    {
+      "original": "data/nwp/6f007ea96e09230a88049487fa4213fd3832d9f761b16b4fe3c8210a1dbff3ea.json",
+      "current": "reports/week3/data/nwp/6f007ea96e09230a88049487fa4213fd3832d9f761b16b4fe3c8210a1dbff3ea.json",
+      "sha256": "a61edcae111e8611fe8a1be29b3c1cdd7c0612200ac0658d11f8bdc493ccbe64"
+    },
+    {
+      "original": "data/nwp/71d8fd18de759b6b68d59a13e05197762a6361ccc5096b64d94fdb69b2555944.json",
+      "current": "reports/week3/data/nwp/71d8fd18de759b6b68d59a13e05197762a6361ccc5096b64d94fdb69b2555944.json",
+      "sha256": "bcae3d45252bc4afb09f1a5dc3fdb2c559bd6542df70e6405d3cf577ba77d7a3"
+    },
+    {
+      "original": "data/nwp/77141ab93f8d957f2c327fd0282319eb0bbc1a1af51ffa5f9760ab7026d43b6b.json",
+      "current": "reports/week3/data/nwp/77141ab93f8d957f2c327fd0282319eb0bbc1a1af51ffa5f9760ab7026d43b6b.json",
+      "sha256": "b0009f813dee37d01ac5043d423be911671792b721692ad5e4d355fb416b5148"
+    },
+    {
+      "original": "data/nwp/7801a5d402926566a170d1ec904347ecf02c3069c871aee352464e900881d246.json",
+      "current": "reports/week3/data/nwp/7801a5d402926566a170d1ec904347ecf02c3069c871aee352464e900881d246.json",
+      "sha256": "d52fb2c63c2156ddf0a3d491c449c14bbb620cc9251cbe441a1910a78529d7f8"
+    },
+    {
+      "original": "data/nwp/7a7a963276bd2b1aaf8b5ce78d31c0fee895c54479f8b11f976be295c1da5dd5.json",
+      "current": "reports/week3/data/nwp/7a7a963276bd2b1aaf8b5ce78d31c0fee895c54479f8b11f976be295c1da5dd5.json",
+      "sha256": "4f98dfe902fea0bddcdeff09e8a9f1f78db880686054ebbd97d699ca95cc731f"
+    },
+    {
+      "original": "data/nwp/7c070dc4288fb2dbae6ae4fc3fe458988d9307385f8851a9dcd0ef55f7f6d7ca.json",
+      "current": "reports/week3/data/nwp/7c070dc4288fb2dbae6ae4fc3fe458988d9307385f8851a9dcd0ef55f7f6d7ca.json",
+      "sha256": "cddd2a28c8a3402645e7146afe8c2df0f8962860272810502dae8f1bd88aba2d"
+    },
+    {
+      "original": "data/nwp/7e38d98e4483d36109047e1df4325cbf5850ef4359a0f4608ff3930570d71981.json",
+      "current": "reports/week3/data/nwp/7e38d98e4483d36109047e1df4325cbf5850ef4359a0f4608ff3930570d71981.json",
+      "sha256": "f6f6d121fb10594c7378db9d6480655f73a7e6b0e10e4d347db01dfd69e618eb"
+    },
+    {
+      "original": "data/nwp/8154018ac199167ed9123dd5d5366414b634f7403879a954ddc1faccc3be1732.json",
+      "current": "reports/week3/data/nwp/8154018ac199167ed9123dd5d5366414b634f7403879a954ddc1faccc3be1732.json",
+      "sha256": "766b2e1c363926813d05e22681ede7f96dfa8cbe1fca258fa9ac4df080855a30"
+    },
+    {
+      "original": "data/nwp/834e775845f37199e04b24aa23057487ae0056521bbd057e24f14de03e774bb7.json",
+      "current": "reports/week3/data/nwp/834e775845f37199e04b24aa23057487ae0056521bbd057e24f14de03e774bb7.json",
+      "sha256": "7ffb7b0becbaf6d5fce76931607b99446fa8c1fe737413c760156fe6a51fb1d9"
+    },
+    {
+      "original": "data/nwp/8877fa2392de033ca372d9e65c129cc30f633235f5858f1cab4d2fd2ed854298.json",
+      "current": "reports/week3/data/nwp/8877fa2392de033ca372d9e65c129cc30f633235f5858f1cab4d2fd2ed854298.json",
+      "sha256": "8d889e809f240180126207ffd2fe5b643eff66d812a9a01af8facb96815ecd68"
+    },
+    {
+      "original": "data/nwp/88f53af2a969e775c952d7850d28986b53f6e5148c80a09aa3fd833098c0590d.json",
+      "current": "reports/week3/data/nwp/88f53af2a969e775c952d7850d28986b53f6e5148c80a09aa3fd833098c0590d.json",
+      "sha256": "961d8ad06308f6d8dc29727ddae6c60d327fd7e7d3aff2941fe671855cbd6ee9"
+    },
+    {
+      "original": "data/nwp/8e33e819abd621ff24bf0c942180fa001335d8ce8dd8ed878eb657b3213bdfa1.json",
+      "current": "reports/week3/data/nwp/8e33e819abd621ff24bf0c942180fa001335d8ce8dd8ed878eb657b3213bdfa1.json",
+      "sha256": "d270cf997e6bee4a8ac70f8308950378dfb5a412a536e4b852d0ea5501903417"
+    },
+    {
+      "original": "data/nwp/8f395ff6136a0b4b5494708b7678aafd5fec1c5887d230b6a05a30dcf3f150cd.json",
+      "current": "reports/week3/data/nwp/8f395ff6136a0b4b5494708b7678aafd5fec1c5887d230b6a05a30dcf3f150cd.json",
+      "sha256": "0b2a90719100c1977284dd0ba5af1cc58f7e5c79807d87e0c3177bc7d161f729"
+    },
+    {
+      "original": "data/nwp/946b32e4d66723fe4b795db061f24807362a19b54dd9b211f15e912f759fe02e.json",
+      "current": "reports/week3/data/nwp/946b32e4d66723fe4b795db061f24807362a19b54dd9b211f15e912f759fe02e.json",
+      "sha256": "54f31d524f1a323d99db605fd90c781da05a8679a23a86a4c983003d9f9e7e4a"
+    },
+    {
+      "original": "data/nwp/9a7a9c332832b953aafef9d1baa72a34c3c53f86a3d947cb4206fa4b8b0b7880.json",
+      "current": "reports/week3/data/nwp/9a7a9c332832b953aafef9d1baa72a34c3c53f86a3d947cb4206fa4b8b0b7880.json",
+      "sha256": "9d04ce3887af7f1bd9ae440123b2601c27c2e0285b9a0a7f0d5f96daae29a026"
+    },
+    {
+      "original": "data/nwp/9c2efd8d797f39d8c204aa655c368ceeb560f3017f079b7f21c72e2ad0e0ab5f.json",
+      "current": "reports/week3/data/nwp/9c2efd8d797f39d8c204aa655c368ceeb560f3017f079b7f21c72e2ad0e0ab5f.json",
+      "sha256": "5ede2d97c2319b3bc4dfbcfc089d19048711f760dbfc6dfc06eabf64f41a7197"
+    },
+    {
+      "original": "data/nwp/9fed0012fa1ab98f6196b7c786a77d6bf6b00e35211313d5815b6f4e8d8b8ddb.json",
+      "current": "reports/week3/data/nwp/9fed0012fa1ab98f6196b7c786a77d6bf6b00e35211313d5815b6f4e8d8b8ddb.json",
+      "sha256": "4ff177ba1617f31129c0621481fa0ed50fd4a849affe6a21103085b362c4178c"
+    },
+    {
+      "original": "data/nwp/a462e370f5340d0bc0c050bb884b9e169ab54bb5c02d5e7799b3da8454ae5385.json",
+      "current": "reports/week3/data/nwp/a462e370f5340d0bc0c050bb884b9e169ab54bb5c02d5e7799b3da8454ae5385.json",
+      "sha256": "567758d214bec72712a582a6a4a6b94db9852fc34c66591f4ee7107b4e0a3f99"
+    },
+    {
+      "original": "data/nwp/a686b565e5ad45cbaac25f8a34f35a7ed441e7e2251f17ef861cb101ba3b8a1d.json",
+      "current": "reports/week3/data/nwp/a686b565e5ad45cbaac25f8a34f35a7ed441e7e2251f17ef861cb101ba3b8a1d.json",
+      "sha256": "fcdc04ca1df58bb0ce505f189dd462c123cd2d962fb97471d8ad0c639788d417"
+    },
+    {
+      "original": "data/nwp/acfe9b551917a1520acb2fdea466a6d2588bb2f5c9c83565abf1c3c327118e6c.json",
+      "current": "reports/week3/data/nwp/acfe9b551917a1520acb2fdea466a6d2588bb2f5c9c83565abf1c3c327118e6c.json",
+      "sha256": "657732d43097ed7dc0ffa62b646a13942d5119c5e58b519feb947f1e4f09f47a"
+    },
+    {
+      "original": "data/nwp/adb531bc3d8fc3ea0e9a7868d8515b29bc68e18ba57f4f2ab6a2d3dc0f416aa5.json",
+      "current": "reports/week3/data/nwp/adb531bc3d8fc3ea0e9a7868d8515b29bc68e18ba57f4f2ab6a2d3dc0f416aa5.json",
+      "sha256": "c58022ddf7ad92df6be1a67e57f620430cc3ef88c4d0ed12bf94f696a08b7cf3"
+    },
+    {
+      "original": "data/nwp/aef7b1724901a42a60125b8abb0b28cd6701c97ca5a1ea51be442987d5c4936c.json",
+      "current": "reports/week3/data/nwp/aef7b1724901a42a60125b8abb0b28cd6701c97ca5a1ea51be442987d5c4936c.json",
+      "sha256": "39e689ba2cc58a99bafa1109e278247ffd47b803001f469337167876003f4553"
+    },
+    {
+      "original": "data/nwp/b1231a688c9db10167c3622a4d6e9d97dd1b42a98407e07ca469a23aca82b9de.json",
+      "current": "reports/week3/data/nwp/b1231a688c9db10167c3622a4d6e9d97dd1b42a98407e07ca469a23aca82b9de.json",
+      "sha256": "912c4043d6accf8b68754586f3fc49f3ab2942082bf55ae7faed6f498d4a2dba"
+    },
+    {
+      "original": "data/nwp/b7152243ebd4a5eccace570342c29a08a5e7e23d655733144fa3f3d9f5410ec9.json",
+      "current": "reports/week3/data/nwp/b7152243ebd4a5eccace570342c29a08a5e7e23d655733144fa3f3d9f5410ec9.json",
+      "sha256": "e1bb30f690bba7ae870f6cc6e7df5b196b76446af15a5c3e0740ce16c11ec035"
+    },
+    {
+      "original": "data/nwp/b8164d3f00126a8826516327cf452d6cfdf8ef9024c1697795a4ab77de7d15e6.json",
+      "current": "reports/week3/data/nwp/b8164d3f00126a8826516327cf452d6cfdf8ef9024c1697795a4ab77de7d15e6.json",
+      "sha256": "87e04da04fcc88ba9ef08ae4184ca1ada48d62ae5832b7a0428072bfdd3d6c1d"
+    },
+    {
+      "original": "data/nwp/bcf5c14333faadf925c144c20ac4d16becaf715e6a9d394d6c2dc6f2c843ff1b.json",
+      "current": "reports/week3/data/nwp/bcf5c14333faadf925c144c20ac4d16becaf715e6a9d394d6c2dc6f2c843ff1b.json",
+      "sha256": "7f7479e90f0b9f56e59432182d394d218b713c2367887293e69cad1e8844de34"
+    },
+    {
+      "original": "data/nwp/c070b32866c25f497ae76223d8d02f4a543864a26e9e8941828b9e5ef79dd86e.json",
+      "current": "reports/week3/data/nwp/c070b32866c25f497ae76223d8d02f4a543864a26e9e8941828b9e5ef79dd86e.json",
+      "sha256": "c48604b3a2bcd0c84c4f675abb6ef56238bfa06b1e78237d1a460f6ba422f5dc"
+    },
+    {
+      "original": "data/nwp/c195971bdb62bd01023fdb293ebbfe139ae2343e8fe7a7ec59fa322cb77d36ea.json",
+      "current": "reports/week3/data/nwp/c195971bdb62bd01023fdb293ebbfe139ae2343e8fe7a7ec59fa322cb77d36ea.json",
+      "sha256": "2c4a47631f4d17b8d8264f63c265a8df3ed61aa401a2d12269268753a35cf1ab"
+    },
+    {
+      "original": "data/nwp/c201fa95d95f8880b59739002771d86360ee1a56d7bef0e6b77a55417f90d8a6.json",
+      "current": "reports/week3/data/nwp/c201fa95d95f8880b59739002771d86360ee1a56d7bef0e6b77a55417f90d8a6.json",
+      "sha256": "227b69981eb0e2faa24804d952165cc881db18d353b0d8e183dabe2f60f79677"
+    },
+    {
+      "original": "data/nwp/c215971132886fb03e78979b8a4fadb659fc367ca026ed2fac29929f71827371.json",
+      "current": "reports/week3/data/nwp/c215971132886fb03e78979b8a4fadb659fc367ca026ed2fac29929f71827371.json",
+      "sha256": "9e3c9a4964f83cb70cc91c8ad3d8755c61b3a1decaaad9cc947d353016ab2d13"
+    },
+    {
+      "original": "data/nwp/c4bc221a825ea02e8cfbeee5699ea8118f7a8bc8f747d911a7b24039658a9724.json",
+      "current": "reports/week3/data/nwp/c4bc221a825ea02e8cfbeee5699ea8118f7a8bc8f747d911a7b24039658a9724.json",
+      "sha256": "580b1e7d3f4fcd494f844a408e4a499cbb8fc3f290cde9924ccaae80da22109a"
+    },
+    {
+      "original": "data/nwp/c4d9bb12a7000f2f86f394cedceeb060de380b805f3db9e2d247947b45332732.json",
+      "current": "reports/week3/data/nwp/c4d9bb12a7000f2f86f394cedceeb060de380b805f3db9e2d247947b45332732.json",
+      "sha256": "30f467219f87d569c252a5f1d2aa88bd6433faac712807566882532d500d0fb4"
+    },
+    {
+      "original": "data/nwp/de1d0b86eb8f53decf34a44f145348cd80903bc41d55fd5ea1ff0ea2e9aac0cd.json",
+      "current": "reports/week3/data/nwp/de1d0b86eb8f53decf34a44f145348cd80903bc41d55fd5ea1ff0ea2e9aac0cd.json",
+      "sha256": "19308b97eba0c98c8f219788af1002a385ddfe0e34e3c8eaf853aaa82f1980ca"
+    },
+    {
+      "original": "data/nwp/df7ddf9c244bf1a0eb1c6feb35ef59daede857835d1e60f53f0b13b728a6958f.json",
+      "current": "reports/week3/data/nwp/df7ddf9c244bf1a0eb1c6feb35ef59daede857835d1e60f53f0b13b728a6958f.json",
+      "sha256": "a112bf0bb5369078508616986bf02556fa1857c0a5b9e00bca5bc6e04be402f3"
+    },
+    {
+      "original": "data/nwp/e18321d500c46d627c56edc00689eccc463810fc725d75975e3789d6486fd6c7.json",
+      "current": "reports/week3/data/nwp/e18321d500c46d627c56edc00689eccc463810fc725d75975e3789d6486fd6c7.json",
+      "sha256": "9e0f1e8b2e36c679eeffefecef39194281468124d03fe07d36702417baec242a"
+    },
+    {
+      "original": "data/nwp/e3d6f3609b3aa9459e12a6756e81c65c99aba34c3fefc35ae090f65b3221dece.json",
+      "current": "reports/week3/data/nwp/e3d6f3609b3aa9459e12a6756e81c65c99aba34c3fefc35ae090f65b3221dece.json",
+      "sha256": "c9b6423bb5aa45a444c972693efc274b9835e73a437cdd72c021b1dbc2fd0400"
+    },
+    {
+      "original": "data/nwp/e8c1c2d9d703d811f85fb62e83aeeada266c10479c3803289dc56d9398cda90e.json",
+      "current": "reports/week3/data/nwp/e8c1c2d9d703d811f85fb62e83aeeada266c10479c3803289dc56d9398cda90e.json",
+      "sha256": "f22d110e2bd8dddef396c540d19764d9428d3c695396b97f60566a8cc0827248"
+    },
+    {
+      "original": "data/nwp/ea84fadb15c901cb87f99b6201cf4f0715a9b20792ec97ab1e6da4acc19886c6.json",
+      "current": "reports/week3/data/nwp/ea84fadb15c901cb87f99b6201cf4f0715a9b20792ec97ab1e6da4acc19886c6.json",
+      "sha256": "36e530f7f341829aca0eb98446a2406a4441ab062531563702b4d056a7e23d3c"
+    },
+    {
+      "original": "data/nwp/ee66c075e028b37ab2dd7ed94880ff45be726d7d07159312bf4b31200fbb88ac.json",
+      "current": "reports/week3/data/nwp/ee66c075e028b37ab2dd7ed94880ff45be726d7d07159312bf4b31200fbb88ac.json",
+      "sha256": "d971f2c43df6de947315849fed26a86fc93b951af1ec569b320c2c71fcfbc162"
+    },
+    {
+      "original": "data/nwp/ensemble_snapshots/3b755feab63f0e431efc04931d99c2b8402ce1cd028ee296f2221bcab44437b4_20261110T130012456970Z.json",
+      "current": "reports/week3/data/nwp/ensemble_snapshots/3b755feab63f0e431efc04931d99c2b8402ce1cd028ee296f2221bcab44437b4_20261110T130012456970Z.json",
+      "sha256": "99e4ab860d6552ab31516be5e9b8ef27b789e203d7e3ce3322bb579c503112ea"
+    },
+    {
+      "original": "data/nwp/f0f4469dd46aca1fa3b94f834787f86143eec750c9c52e871156ba4acb9a2082.json",
+      "current": "reports/week3/data/nwp/f0f4469dd46aca1fa3b94f834787f86143eec750c9c52e871156ba4acb9a2082.json",
+      "sha256": "ab311499d58564f93509f250f43439ad56be7625bdb247d3ab5aa5ffc41a20a3"
+    },
+    {
+      "original": "data/nwp/f89e87bcbd7954b3c02e99e7cb3d9c0413cf41648a927c880f1dfb7a0837528e.json",
+      "current": "reports/week3/data/nwp/f89e87bcbd7954b3c02e99e7cb3d9c0413cf41648a927c880f1dfb7a0837528e.json",
+      "sha256": "e547c42176cfc3ca6360a24321994f43ad7127091814d97bce9fd242c2e13698"
+    },
+    {
+      "original": "data/nwp/f9021e2af4f8b3335b9b6882ed831cd0bfb4f2d36e718795b918add04cc42156.json",
+      "current": "reports/week3/data/nwp/f9021e2af4f8b3335b9b6882ed831cd0bfb4f2d36e718795b918add04cc42156.json",
+      "sha256": "85302dfe2b3a731388e69e8bbf9f8a6a3e8576d989c9e778346ff96897553bda"
+    },
+    {
+      "original": "data/nwp/f95cfed3d3e315f161450af0d3341837eed01822c3c140ab04f15fd2737860b5.json",
+      "current": "reports/week3/data/nwp/f95cfed3d3e315f161450af0d3341837eed01822c3c140ab04f15fd2737860b5.json",
+      "sha256": "87fee1f88de155134beb9ee37bbb19c14896e362c41693fb2e6fa3e99e293bce"
+    },
+    {
+      "original": "data/improved/baseline_2eaedf723d01efdcc52f.csv",
+      "current": "reports/week3/data/improved/baseline_2eaedf723d01efdcc52f.csv",
+      "sha256": "41ef697b967a71665505cfeb38c661ee6b3bc02a1dc073f681660d809348e591"
+    },
+    {
+      "original": "data/improved/baseline_7c79b9a97f9920502f1d.csv",
+      "current": "reports/week3/data/improved/baseline_7c79b9a97f9920502f1d.csv",
+      "sha256": "41ef697b967a71665505cfeb38c661ee6b3bc02a1dc073f681660d809348e591"
+    },
+    {
+      "original": "data/improved/baseline_c47b5ed2ad0aac962735.csv",
+      "current": "reports/week3/data/improved/baseline_c47b5ed2ad0aac962735.csv",
+      "sha256": "41ef697b967a71665505cfeb38c661ee6b3bc02a1dc073f681660d809348e591"
+    },
+    {
+      "original": "docs/IMPROVED_FORECASTS.md",
+      "current": "reports/week3/docs/IMPROVED_FORECASTS.md",
+      "sha256": "7627f67225ba9fbc1fff327f4311f9f7fc575dcedfc8a99f83e01cb480d29868"
+    },
+    {
+      "original": "docs/research_log_v2_template.md",
+      "current": "reports/week3/docs/research_log_v2_template.md",
+      "sha256": "e8f4f23bf21a22e8e99e98042013d3c8fe2476e0228d8d99f6658bee0a661f33"
+    },
+    {
+      "original": "docs/WORKSPACE_REVIEW.md",
+      "current": "reports/week2/docs/WORKSPACE_REVIEW.md",
+      "sha256": "e8602c69577b97fa795cea50b93df0f081964f5f20f48540a04443dffb339bc0"
+    },
+    {
+      "original": "reports/PTSFC_research_log_v2_overleaf.zip",
+      "current": "reports/week3/reports/PTSFC_research_log_v2_overleaf.zip",
+      "sha256": "b6bf61f1ce51b631f3fc38135dc4e82314e02476e61a86cc588e2bfb362b8c8b"
+    },
+    {
+      "original": "reports/research_log_v2/data/20261111_MonteCarloMafia.csv",
+      "current": "reports/week3/reports/research_log_v2/data/20261111_MonteCarloMafia.csv",
+      "sha256": "2b6d98f1988e51b71b442661889a3321e004ed6da0bb9554eb2af50e1175ec88"
+    },
+    {
+      "original": "reports/research_log_v2/data/five_model_paired_comparison.csv",
+      "current": "reports/week3/reports/research_log_v2/data/five_model_paired_comparison.csv",
+      "sha256": "285d32f705e65a0f6336c9c479dcce9d865403a96c7893ecd210a8dc9ec1dfd9"
+    },
+    {
+      "original": "reports/research_log_v2/data/forecast_run.json",
+      "current": "reports/week3/reports/research_log_v2/data/forecast_run.json",
+      "sha256": "937c25288b647d3692ad9f86cd17fe695550c26634f8ad9dbfb453789f1d7f34"
+    },
+    {
+      "original": "reports/research_log_v2/data/full_period_comparison_scores.csv",
+      "current": "reports/week3/reports/research_log_v2/data/full_period_comparison_scores.csv",
+      "sha256": "d76b8a3ec344d61dda2d8ee322c0fd56dc0cd90007412606f806d545600a9ab0"
+    },
+    {
+      "original": "reports/research_log_v2/data/initial_backtest.csv",
+      "current": "reports/week3/reports/research_log_v2/data/initial_backtest.csv",
+      "sha256": "0eedf684ec1186e35c7116940b80b779fd720445b0e8d41323de4e84f6612cfe"
+    },
+    {
+      "original": "reports/research_log_v2/data/matched_backtest.csv",
+      "current": "reports/week3/reports/research_log_v2/data/matched_backtest.csv",
+      "sha256": "fdc04b09ac04f633373cc454bc82f9281f6f47d32cf795eb6c19b43eb586fd65"
+    },
+    {
+      "original": "reports/research_log_v2/data/paired_comparison.csv",
+      "current": "reports/week3/reports/research_log_v2/data/paired_comparison.csv",
+      "sha256": "28f39b9da760d482bc931f3c6255f66b8b168fab4ab9306f2071009c01b71fe1"
+    },
+    {
+      "original": "reports/research_log_v2/data/paired_comparison_operational_period.csv",
+      "current": "reports/week3/reports/research_log_v2/data/paired_comparison_operational_period.csv",
+      "sha256": "db2188a8599f64e7397d6b22c53375866a0ec374d8d6dd7a998a2866bb4cbefc"
+    },
+    {
+      "original": "reports/research_log_v2/data/selection.csv",
+      "current": "reports/week3/reports/research_log_v2/data/selection.csv",
+      "sha256": "83b083b44587a44793080adf572fe798c574b80cc12f1e11aa926f49720d25ef"
+    },
+    {
+      "original": "reports/research_log_v2/data/timing_audit.csv",
+      "current": "reports/week3/reports/research_log_v2/data/timing_audit.csv",
+      "sha256": "13f50d8fc555682c0357ed2e8c56e8ae790982c4f504dae13f67c59cf5ce0a07"
+    },
+    {
+      "original": "reports/research_log_v2/data/unavailable.csv",
+      "current": "reports/week3/reports/research_log_v2/data/unavailable.csv",
+      "sha256": "adb274adc6450b8290c2a7334332ee833e75aeed9b6b49945658d8d08c863921"
+    },
+    {
+      "original": "reports/research_log_v2/figure_index.csv",
+      "current": "reports/week3/reports/research_log_v2/figure_index.csv",
+      "sha256": "50e6d90c14305da81986bc451157e92d10bb0b3cb1574464b5db3a55e3fb7004"
+    },
+    {
+      "original": "reports/research_log_v2/figures/comparison_coverage.png",
+      "current": "reports/week3/reports/research_log_v2/figures/comparison_coverage.png",
+      "sha256": "f1905658146be6052fc92d071b0a4bb4cdf334bf5dd3f248e7a5cddd4fc2dea0"
+    },
+    {
+      "original": "reports/research_log_v2/figures/comparison_quantile_score.png",
+      "current": "reports/week3/reports/research_log_v2/figures/comparison_quantile_score.png",
+      "sha256": "da52d41157cef3b9d65b91b64e88d5fac95e415f85f7ac1fccce007577434bbe"
+    },
+    {
+      "original": "reports/research_log_v2/figures/comparison_reliability.png",
+      "current": "reports/week3/reports/research_log_v2/figures/comparison_reliability.png",
+      "sha256": "336120785e1198a721c4fd76131217603041d6aab8a8f1821ef62ae6dfdce1b4"
+    },
+    {
+      "original": "reports/research_log_v2/figures/current_forecast.png",
+      "current": "reports/week3/reports/research_log_v2/figures/current_forecast.png",
+      "sha256": "77b3e723bc8e74c7ef495a5ba38f61f4b1d4a8d09e282ac2d95bd02564d4bc35"
+    },
+    {
+      "original": "reports/research_log_v2/figures/initial_quantile_score.png",
+      "current": "reports/week3/reports/research_log_v2/figures/initial_quantile_score.png",
+      "sha256": "1ca4b1e2dd29df0aa8441a149e2dae40e9d3758901aad6c8b107f0f4aea1cf3e"
+    },
+    {
+      "original": "reports/research_log_v2/figures/interval_comparison.png",
+      "current": "reports/week3/reports/research_log_v2/figures/interval_comparison.png",
+      "sha256": "c53091bc263b3a8057d3821dfe05b5731d27cdece25549d84b7ff12f5c54a6c3"
+    },
+    {
+      "original": "reports/research_log_v2/figures/lag_temperature_comparison.png",
+      "current": "reports/week3/reports/research_log_v2/figures/lag_temperature_comparison.png",
+      "sha256": "7fcb3820f65b71469530769c478d3dd4a5b479b5e6b46057214c47c25a6a1792"
+    },
+    {
+      "original": "reports/research_log_v2/figures/validation_scores.pdf",
+      "current": "reports/week3/reports/research_log_v2/figures/validation_scores.pdf",
+      "sha256": "f5b64f35e1b886bac673b6ada7cf59203315a73839bd9822d53603a4e4eeb2b6"
+    },
+    {
+      "original": "reports/research_log_v2/figures/validation_scores.png",
+      "current": "reports/week3/reports/research_log_v2/figures/validation_scores.png",
+      "sha256": "9dc4468612dd875776d12d9628d797f94cea9d462a7914469aed97a76f4cfe32"
+    },
+    {
+      "original": "reports/research_log_v2/main.log",
+      "current": "reports/week3/reports/research_log_v2/main.log",
+      "sha256": "8b978775a0908c652d423bd399813105feeadc390a8265e2bdb9dfa99c2aafa5"
+    },
+    {
+      "original": "reports/research_log_v2/main.tex",
+      "current": "reports/week3/reports/research_log_v2/main.tex",
+      "sha256": "8e1a90cbcf74cfc20eb2f89d9285d4878ae644250f1d74098fbbbdd9b50e2b58"
+    },
+    {
+      "original": "reports/research_log_v2/manifest.json",
+      "current": "reports/week3/reports/research_log_v2/manifest.json",
+      "sha256": "0cc8717ab363565acbc864d924c51d492f4913a5ed2008932906b3644e78e702"
+    },
+    {
+      "original": "reports/research_log_v2/README.md",
+      "current": "reports/week3/reports/research_log_v2/README.md",
+      "sha256": "decaaddb963e987d70d2e56d2fe93994e8cbe60e89c6e0a9ee0a12ded0aaa1f5"
+    },
+    {
+      "original": "reports/research_log_v2/report.md",
+      "current": "reports/week3/reports/research_log_v2/report.md",
+      "sha256": "558bf00266152b2ba898fe9a81b1d19e1e2e8530ae9acf631ee27e930bf0cafc"
+    },
+    {
+      "original": "overleaf_export/FIGURE_MANIFEST.csv",
+      "current": "reports/week3/overleaf_export/FIGURE_MANIFEST.csv",
+      "sha256": "8d820fb4543dc6e4f1fbaf91abbdfa535e09161da426343f14695df77132573c"
+    },
+    {
+      "original": "overleaf_export/figures/comparison_coverage.png",
+      "current": "reports/week3/overleaf_export/figures/comparison_coverage.png",
+      "sha256": "f1905658146be6052fc92d071b0a4bb4cdf334bf5dd3f248e7a5cddd4fc2dea0"
+    },
+    {
+      "original": "overleaf_export/figures/comparison_quantile_score.png",
+      "current": "reports/week3/overleaf_export/figures/comparison_quantile_score.png",
+      "sha256": "da52d41157cef3b9d65b91b64e88d5fac95e415f85f7ac1fccce007577434bbe"
+    },
+    {
+      "original": "overleaf_export/figures/comparison_reliability.png",
+      "current": "reports/week3/overleaf_export/figures/comparison_reliability.png",
+      "sha256": "336120785e1198a721c4fd76131217603041d6aab8a8f1821ef62ae6dfdce1b4"
+    },
+    {
+      "original": "overleaf_export/figures/current_forecast.png",
+      "current": "reports/week3/overleaf_export/figures/current_forecast.png",
+      "sha256": "77b3e723bc8e74c7ef495a5ba38f61f4b1d4a8d09e282ac2d95bd02564d4bc35"
+    },
+    {
+      "original": "overleaf_export/figures/initial_quantile_score.png",
+      "current": "reports/week3/overleaf_export/figures/initial_quantile_score.png",
+      "sha256": "1ca4b1e2dd29df0aa8441a149e2dae40e9d3758901aad6c8b107f0f4aea1cf3e"
+    },
+    {
+      "original": "overleaf_export/figures/interval_comparison.png",
+      "current": "reports/week3/overleaf_export/figures/interval_comparison.png",
+      "sha256": "c53091bc263b3a8057d3821dfe05b5731d27cdece25549d84b7ff12f5c54a6c3"
+    },
+    {
+      "original": "overleaf_export/figures/lag_temperature_comparison.png",
+      "current": "reports/week3/overleaf_export/figures/lag_temperature_comparison.png",
+      "sha256": "7fcb3820f65b71469530769c478d3dd4a5b479b5e6b46057214c47c25a6a1792"
+    },
+    {
+      "original": "overleaf_export/figures/validation_scores.pdf",
+      "current": "reports/week3/overleaf_export/figures/validation_scores.pdf",
+      "sha256": "f5b64f35e1b886bac673b6ada7cf59203315a73839bd9822d53603a4e4eeb2b6"
+    },
+    {
+      "original": "overleaf_export/PTSFC_Overleaf_Figures.zip",
+      "current": "reports/week3/overleaf_export/PTSFC_Overleaf_Figures.zip",
+      "sha256": "71f40d9e1e994910320364813b905288f04b1f9c9daaa98125cf5274936532a4"
+    },
+    {
+      "original": "overleaf_export/README.txt",
+      "current": "reports/week3/overleaf_export/README.txt",
+      "sha256": "6c1a400f992e78bf348a09fcad03d5203e2cc1ee23f59ee9f760d4cb6c70435b"
+    }
+  ]
+}

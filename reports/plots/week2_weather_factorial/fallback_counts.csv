@@ -1,0 +1,13 @@
+target,model,size,sum
+temperature,W0,312,0
+temperature,W1,312,0
+temperature,W2a,312,0
+temperature,W2b,312,0
+temperature,W2c,312,0
+temperature,W2d,312,0
+wind,W0,311,0
+wind,W1,311,4
+wind,W2a,311,4
+wind,W2b,311,4
+wind,W2c,311,2
+wind,W2d,311,2
