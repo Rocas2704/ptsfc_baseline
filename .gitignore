@@ -1,0 +1,9 @@
+output/
+data/
+.venv/
+__pycache__/
+*.pyc
+*.zip
+.idea/
+.DS_Store
+--*
