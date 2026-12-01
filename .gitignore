@@ -1,7 +1,10 @@
-# Environments / IDE (each team member keeps their own)
+# Environments / IDE / OS (each team member keeps their own)
 .venv/
 .idea/
 .vscode/
+.DS_Store
+# stray files created by mistyped command-line flags (e.g. "--plots" written as a file)
+/--*
 __pycache__/
 *.py[cod]
 .pytest_cache/

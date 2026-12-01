@@ -18,6 +18,37 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: quantile regression for res_demand (branch `exp/daniel/qr-res-demand`, code not merged)
+
+*Pre-registered 2026-12-01, before any result was computed.*
+
+* **Hypothesis:** the uncertainty of the residual load depends on the regressors (above all the
+  wind-power forecast). Replacing OLS + constant leave-one-out residual quantiles by a linear quantile
+  regression per level (Koenker & Bassett; LP solver from `5c1e30e`, crossing fixed by sorting) on
+  exactly the same regressors and training rows (lags + ECMWF wind power, solar, temperature, HDD)
+  lowers the res_demand quantile score.
+* **Only change:** res_demand quantiles from QR instead of OLS + residuals. Demand, weather unchanged.
+* **Reference:** the current res_demand model (`model` row), same origins.
+* **Design:** the 52 Wednesdays before 2026-12-02, six horizons, scores averaged per origin first;
+  95 % circular block-bootstrap CI (28-day blocks = 4 weeks, 2000 resamples).
+* **Acceptance rule:** adopt only if gain QS(OLS) − QS(QR) > 0 with CI lower bound > 0,
+  AND 95 % coverage not worse than OLS by more than 3 percentage points,
+  AND the gain is positive in both halves of the year.
+* **Known risk (stated in advance):** ~100 training rows per slot and 7 parameters per quantile, so the
+  2.5 % / 97.5 % quantiles rest on very few points. If QR fails, the next experiment is QR pooled over
+  the three slots of a target day (≈3× the rows), not a re-tuning of this one.
+* **Result (2026-12-01, `python research/exp_qr_res_demand.py --weeks 52`, 52 origins, 312 cases):**
+  QS 3.424 (OLS) → 3.576 (QR), gain −0.152 (−4.4 %), 95 % CI [−0.227, −0.080]: QR is clearly worse;
+  OLS better on 69 % of the Wednesdays, negative in both halves and at every horizon.
+  Coverage 95 %: 89.7 → 79.5 % (−10 pp), 50 %: 40.7 → 37.5 %; mean 95 % width 23.1 → 19.9 GW.
+* **Decision: rejected** (fails all three criteria). Interpretation: with ~100 rows and 7 parameters
+  per level the QR fits its training rows too closely, so its tails are too narrow – the same reason
+  in-sample OLS residuals were too narrow before we switched to leave-one-out residuals. The
+  regressor-dependent width it was meant to add does not show up out of sample.
+  Side finding: the reference (OLS) is itself somewhat too narrow (50 %: 41 %, 95 %: 90 %).
+  Next (pre-declared): QR pooled over the three slots of a target day; alternatively widen the OLS
+  intervals (cov50 41 % suggests the central quantiles are too tight).
+
 ## Experiment: wind direction in the wind EMOS (branch `exp/daniel/wind-direction`)
 
 *Pre-registered 2026-12-01, before any result was computed.*
@@ -57,8 +88,9 @@ Out-of-sample result of this week (filled in later): skill per target
   old version without the ensemble loader, so `main` would have silently fallen back from the
   EMOS to MOS for temperature and wind. Restored from commit `a40e9e3`.
 * Not merged: quantile regression (`5c1e30e`, branch `carolin2`) – needs its own PR with evidence.
-* Wind is our weakest target in every week so far (skill 0.01–0.15 vs. climatology, except the
-  11-11 week-3 file at −0.25).
+* Wind is our weakest target in every week so far (skill −0.14 to 0.15 vs. climatology).
+* **v5 for this submission: wind direction in the wind EMOS** (experiment below, accepted).
+  Merged into `main` on 2026-12-01 together with the restructure and Rodrigo's commits of 15:08.
 * Caveat: `full_lag1` (commit `f542e0c`) was dropped by the merge; it is not used by the config.
 
 ## 2026-11-25
@@ -75,20 +107,18 @@ commit/config not recorded – TO CONFIRM; code on `main` at the time: v2 config
 energy, enhanced `lag2` weather model), commits `399a1d4` / `9060274`. Out-of-sample mean skill 0.53
 (demand 0.80, res_demand 0.75, temperature 0.50, wind 0.07).
 
-## 2026-11-11 – uploaded version unknown
+## 2026-11-11
 
-Two candidate files exist, see [submissions/2026-11-11/README.md](../submissions/2026-11-11/README.md):
-* `week2-pipeline`: baseline lag models for all four targets (run on Saturday 2026-11-07, older data).
-* `week3-improved`: baseline energy; temperature `nwp_normal`, wind `nwp_truncnorm` (ECMWF IFS with
-  fitted normal / truncated normal), selected by a development + validation gate (run 2026-11-10).
-
-Out-of-sample (mean skill vs. benchmark/climatology): week2-pipeline 0.34, week3-improved 0.22.
-The NWP weather models beat climatology for temperature (skill 0.65) but not for wind (−0.25); the
-"baseline" energy forecast of the week-3 run was much worse for res_demand (−0.32) than the same
-model run three days earlier (0.41) – one week, 6 cases per target, so no conclusions yet.
+Submitted `submissions/2026-11-11/20261111_MonteCarloMafia.csv` (Rodrigo's archive, confirmed
+2026-12-01; producing commit not recorded). Out-of-sample mean skill 0.35 (demand 0.78,
+res_demand 0.41, temperature 0.20, wind 0.01).
+Two other forecasts for this date were made but not uploaded (`reports/previews/`): the week-2
+pipeline run (skill 0.34) and the week-3 improved run with ECMWF `nwp_normal` / `nwp_truncnorm`
+weather models (0.22; temperature 0.65 but wind −0.25, res_demand −0.32).
 
 ## 2026-11-04
 
-Submitted `submissions/2026-11-04/20261104_MyTeam.csv`: baseline OLS lag models (energy: last
-complete day + one week earlier; weather: same-hour lag, seasonal window). Out-of-sample mean skill
-0.42 (demand 0.69, res_demand 0.76, temperature 0.15, wind 0.08).
+Submitted `submissions/2026-11-04/20261104_MonteCarloMafia.csv` (Rodrigo's archive, confirmed
+2026-12-01): baseline OLS lag models (energy: last complete day + one week earlier; weather:
+same-hour lag, seasonal window). Out-of-sample mean skill 0.38 (demand 0.71, res_demand 0.67,
+temperature 0.28, wind −0.14). A local re-run with the template name (`reports/previews/`) was not uploaded.

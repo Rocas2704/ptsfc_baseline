@@ -6,7 +6,8 @@ Frankfurt Airport (DWD 1420), horizons 36–68 h after the submission Wednesday.
 
 Three people work on this repository. **How we work together each week is in
 [CONTRIBUTING.md](CONTRIBUTING.md); every model decision is logged in
-[docs/DECISIONS.md](docs/DECISIONS.md).**
+[docs/DECISIONS.md](docs/DECISIONS.md); the models are described in detail in
+[docs/MODELS.md](docs/MODELS.md).**
 
 ## Quick start
 
@@ -46,8 +47,8 @@ runs/<date>/<run>/        every run, preview or final, never overwritten       (
 data/                     download cache; hashes are recorded in each manifest (local only)
 
 tests/                    format check, overwrite protection, no-look-ahead test
-research/                 one-off experiments and report builders (not used for submissions)
-reports/                  historical weekly reports (week1–week3, presentation plots)
+research/                 experiments, report and slide builders (not used for submissions)
+reports/                  historical weekly reports, slides (reports/slides/), previews
 docs/                     decision log, methodology notes
 ```
 
@@ -74,7 +75,7 @@ docs/                     decision log, methodology notes
 | demand | OLS per slot: last complete day + same slot a week before + ECMWF temperature, HDD, solar; leave-one-out residual quantiles | `lagonly`, course `benchmark` |
 | res_demand | same + ECMWF wind power, solar, temperature, HDD | `lagonly`, `benchmark` |
 | temperature | multi-model EMOS (ECMWF IFS/AIFS, ICON-EU, GFS, ARPEGE, UKMO, GEM, JMA + lagged runs), 30-day window, covariates wind forecast + persistence | `ens_eq`, `ens_v3`, `mos`, `enhanced`, `lagreg`, `climatology` |
-| wind | multi-model EMOS, 90-day window | `ens_eq`, `mos`, `enhanced`, `lagreg`, `climatology` |
+| wind | multi-model EMOS, 90-day window, covariates ECMWF wind direction (`wdir_u`, `wdir_v`) | `ens_v3` (without direction), `ens_eq`, `mos`, `enhanced`, `lagreg`, `climatology` |
 
 Weather falls back ensemble → MOS → enhanced → lagreg when a model cannot be fitted; the
 manifest field `weather_model_used` shows what was really submitted.
