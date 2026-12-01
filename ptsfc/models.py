@@ -53,7 +53,7 @@ import pandas as pd
 from config import HORIZONS, QCOLS, QUANTILES
 from .data_nwp import nwp_at
 from .ensemble import forecast_ensemble
-from .utils import is_special_day, ols_quantiles, ols_table, wday_u
+from .utils import is_special_day, ols_quantiles, ols_table, qr_quantiles, wday_u
 
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
@@ -107,6 +107,8 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
         ok = ~np.isnan(y) & ~np.isnan(X[:, use]).any(axis=1)
         if ok.sum() < min_rows:
             return None
+        if spec == "qr":                                # quantile regression: one LP fit per level
+            return qr_quantiles(X[ok][:, use], y[ok], x_new[use])
         if coefs is not None:
             tables[spec] = ols_table(X[ok][:, use], y[ok], [n for n, u in zip(names, use) if u])
         return ols_quantiles(X[ok][:, use], y[ok], x_new[use], spread=cfg["energy_spread"][col],
@@ -117,6 +119,7 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
 
     # v2: add the weather forecast for the target hour (same lead day in training and in real time)
     q_nwp = None
+    spec_used = (X, x_new, 3)                           # regressors of the OLS model actually used (QR reuses them)
     feats = cfg["energy_nwp_features"][col] if cfg["energy_use_nwp"] and Ne is not None else []
     if feats:
         k = lead_day(fd, td, cfg)
@@ -125,14 +128,27 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
         if not np.isnan(z_new).all():
             q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + [f"nwp_{f}" for f in feats],
                         "lags+nwp", min_rows=MIN_ROWS)
+            if q_nwp is not None:
+                spec_used = (np.column_stack([X, Z]), np.concatenate([x_new, z_new]), MIN_ROWS)
 
     # Course benchmark: empirical quantiles of the last 20 values of the same weekday and hour
     hist = V[(V.index <= lcd) & (wday_u(V.index) == wday_u(td))].dropna()
     bench = np.quantile(hist.tail(20), QUANTILES)
 
     meta = dict(target=col, horizon=horizon, target_time=f"{td:%Y-%m-%d} {hour:02d}:00", obs=V.get(td, np.nan))
-    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_lag if q_nwp is None else q_nwp))),
+    q_ols = q_lag if q_nwp is None else q_nwp
+
+    # Quantile regression on the same regressors + rows (cfg["energy_qr"]: "compare" -> extra row "qr",
+    # "submit" -> QR becomes "model" and the OLS version is kept as row "ols")
+    qcfg = cfg.get("energy_qr", {})
+    q_qr = None
+    if q_ols is not None and col in set(qcfg.get("compare", [])) | set(qcfg.get("submit", [])):
+        q_qr = fit(spec_used[0], spec_used[1], None, "qr", min_rows=spec_used[2])
+    submit_qr = q_qr is not None and col in qcfg.get("submit", [])
+    rows = [dict(meta, model="model", **dict(zip(QCOLS, q_qr if submit_qr else q_ols))),
             dict(meta, model="benchmark", **dict(zip(QCOLS, bench)))]
+    if q_qr is not None:
+        rows.append(dict(meta, model="ols" if submit_qr else "qr", **dict(zip(QCOLS, q_ols if submit_qr else q_qr))))
     if q_nwp is not None:                               # v1 model, only for comparison
         rows.append(dict(meta, model="lagonly", **dict(zip(QCOLS, q_lag))))
     if coefs is not None:

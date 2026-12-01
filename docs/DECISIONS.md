@@ -18,6 +18,37 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: quantile regression for res_demand (branch `exp/daniel/qr-res-demand`)
+
+*Pre-registered 2026-12-01, before any result was computed.*
+
+* **Hypothesis:** the uncertainty of the residual load depends on the regressors (above all the
+  wind-power forecast). Replacing OLS + constant leave-one-out residual quantiles by a linear quantile
+  regression per level (Koenker & Bassett; LP solver from `5c1e30e`, crossing fixed by sorting) on
+  exactly the same regressors and training rows (lags + ECMWF wind power, solar, temperature, HDD)
+  lowers the res_demand quantile score.
+* **Only change:** res_demand quantiles from QR instead of OLS + residuals. Demand, weather unchanged.
+* **Reference:** the current res_demand model (`model` row), same origins.
+* **Design:** the 52 Wednesdays before 2026-12-02, six horizons, scores averaged per origin first;
+  95 % circular block-bootstrap CI (28-day blocks = 4 weeks, 2000 resamples).
+* **Acceptance rule:** adopt only if gain QS(OLS) − QS(QR) > 0 with CI lower bound > 0,
+  AND 95 % coverage not worse than OLS by more than 3 percentage points,
+  AND the gain is positive in both halves of the year.
+* **Known risk (stated in advance):** ~100 training rows per slot and 7 parameters per quantile, so the
+  2.5 % / 97.5 % quantiles rest on very few points. If QR fails, the next experiment is QR pooled over
+  the three slots of a target day (≈3× the rows), not a re-tuning of this one.
+* **Result (2026-12-01, `python research/exp_qr_res_demand.py --weeks 52`, 52 origins, 312 cases):**
+  QS 3.424 (OLS) → 3.576 (QR), gain −0.152 (−4.4 %), 95 % CI [−0.227, −0.080]: QR is clearly worse;
+  OLS better on 69 % of the Wednesdays, negative in both halves and at every horizon.
+  Coverage 95 %: 89.7 → 79.5 % (−10 pp), 50 %: 40.7 → 37.5 %; mean 95 % width 23.1 → 19.9 GW.
+* **Decision: rejected** (fails all three criteria). Interpretation: with ~100 rows and 7 parameters
+  per level the QR fits its training rows too closely, so its tails are too narrow – the same reason
+  in-sample OLS residuals were too narrow before we switched to leave-one-out residuals. The
+  regressor-dependent width it was meant to add does not show up out of sample.
+  Side finding: the reference (OLS) is itself somewhat too narrow (50 %: 41 %, 95 %: 90 %).
+  Next (pre-declared): QR pooled over the three slots of a target day; alternatively widen the OLS
+  intervals (cov50 41 % suggests the central quantiles are too tight).
+
 ## 2026-12-02 (planned)
 
 * Code: `main` after the 2026-12-01 merges + restructure (branch `main_restructured-01.12.2026`).

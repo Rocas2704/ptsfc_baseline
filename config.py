@@ -33,6 +33,9 @@ CFG = dict(
 
     energy_train_weeks=104,      # training window: last N same-weekday observations
     energy_spread=dict(demand=1.0, res_demand=1.0),   # interval width multiplier
+    # Quantile regression on the same regressors (Koenker-Bassett, one LP per level):
+    # "compare" -> extra backtest row "qr"; "submit" -> QR is submitted, OLS kept as row "ols"
+    energy_qr=dict(compare=["res_demand"], submit=[]),   # EXPERIMENT exp/daniel/qr-res-demand
 
     # v2: ECMWF forecast as regressors (names = keys built in data_nwp.load_energy_nwp)
     energy_use_nwp=True,
@@ -132,6 +135,7 @@ CFG = dict(
     comparisons=[
         ("demand", "lagonly", "model"),
         ("res_demand", "lagonly", "model"),
+        ("res_demand", "model", "qr"),            # EXPERIMENT: OLS (reference) vs. quantile regression
         ("temperature", "enhanced", "model"),
         ("temperature", "mos", "model"),
         ("temperature", "ens_eq", "model"),
