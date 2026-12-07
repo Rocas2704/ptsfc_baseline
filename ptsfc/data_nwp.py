@@ -124,16 +124,27 @@ def load_energy_nwp(cfg, end):
     temp (2 m temperature, deg C) and hdd (heating degrees).
     """
     pts, out = cfg["energy_nwp_points"], {}
+    # EXPERIMENT (docs/DECISIONS.md): equal-weight mean over several weather models (default: nwp_model only)
+    models = cfg.get("energy_nwp_models") or [cfg["nwp_model"]]
 
     def mean_over(group, var, fun=None):
-        parts = []
-        for name, lat, lon in pts[group]:
-            try:
-                d = fetch_point(cfg, name, lat, lon, var, end)
-                parts.append(d.apply(lambda c: pd.Series(fun(c), index=c.index)) if fun else d)
-            except Exception as e:  # noqa: BLE001
-                msg("WARNING: NWP point %s skipped (%s)", name, e)
-        return pd.concat(parts).groupby(level=0).mean() if parts else None
+        per_model = []
+        for model in models:
+            parts = []
+            for name, lat, lon in pts[group]:
+                try:
+                    d = fetch_point(cfg, name, lat, lon, var, end, model=None if len(models) == 1 else model)
+                    parts.append(d.apply(lambda c: pd.Series(fun(c), index=c.index)) if fun else d)
+                except Exception as e:  # noqa: BLE001
+                    msg("WARNING: NWP point %s (%s) skipped (%s)", name, model, e)
+            if parts:
+                per_model.append(pd.concat(parts).groupby(level=0).mean())
+        if not per_model:
+            return None
+        if len(per_model) == 1:
+            return per_model[0]
+        # point mean per model first, then the mean over the models available at that time and lead
+        return pd.concat(per_model).groupby(level=0).mean()
 
     out["wind_power"] = mean_over("wind", "wind_speed_100m", lambda c: wind_power(c, **cfg["wind_power_curve"]))
     out["solar"] = mean_over("solar", "shortwave_radiation")

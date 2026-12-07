@@ -45,6 +45,20 @@ Out-of-sample result of this week (filled in later): skill per target
   to gain (see diagnostic).
 * **Known risks:** some models have shorter archives or gaps (the mean then mixes model sets over
   time); 100 m wind is interpolated differently by the models; sixth experiment on the same weeks.
+* **Inclusion (rule applied by the script, `coverage.csv`):** ICON-EU and GFS (≥ 95 % for every
+  feature) → candidate = mean of ECMWF IFS, ICON-EU, GFS. Excluded: ARPEGE and GEM (no / almost no
+  100 m wind), UKMO (no radiation), AIFS (archive 61 %), JMA (no 100 m wind).
+* **Result (2026-12-07, `python research/exp_energy_multimodel.py --offline`, 52 origins; primary set
+  279 non-holiday cases per target; `runs/experiments/energy_multimodel/`):**
+  * **res_demand:** QS 2.957 → 2.932 (+0.8 %), 95 % CI [−0.170, 0.259], wins on 49 % of the Wednesdays;
+    first half −5.0 %, second half +5.4 %; horizons mixed (h36 −14 %, h40 +10 %). Coverage 95 % 91.4 →
+    91.0 %. All days: ±0.0 %.
+  * **demand:** QS 0.879 → 0.866 (+1.6 %), 95 % CI [−0.007, 0.033], wins on 71 % of the Wednesdays,
+    positive in both halves (+1.5 %, +1.7 %); coverage 95 % 92.5 → 91.8 %. CI lower bound < 0.
+* **Decision: rejected for both targets** (CI lower bound not > 0). res_demand: no evidence at all –
+  the oracle ceiling (−9 %) is not reached by averaging models. demand: consistent but small and not
+  significant (and the oracle says weather is not the bottleneck for demand). Code stays on the branch,
+  switched off (`energy_nwp_models=None`); the downloaded ICON-EU/GFS/… energy archives are in `data/`.
 
 ## Experiment: calibration of the energy intervals (branch `07.12-Daniel-New-Model-Ideas`)
 
