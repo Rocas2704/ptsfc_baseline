@@ -29,7 +29,8 @@ Out-of-sample result of this week (filled in later): skill per target
   v6 mean regression, regress log(|LOO residual| + 0.01·sd) on a small fixed set of scale covariates
   W = (sin, cos of day of year, wind_power forecast for res_demand / hdd forecast for demand); the
   standardised residuals e/ŝ give the empirical quantiles, the forecast is μ + ŝ(w_new)·quantile.
-  Fixed specification, no tuning.
+  Fixed specification, no tuning. (Implementation detail added before the run: ŝ(w_new) is clipped to
+  the range of the fitted ŝ_i, so the width is never extrapolated.)
 * **Candidate B – `aci` (adaptive conformal, Gibbs & Candès 2021):** per target and quantile level the
   nominal level is adjusted after every past case, τ ← τ + γ(τ_nom − 1{y < q}), γ = 0.01, clipped to
   [0.005, 0.995]; the forecast uses the empirical residual quantile at the adjusted level. Updates use
