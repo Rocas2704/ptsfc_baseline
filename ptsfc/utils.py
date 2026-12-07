@@ -81,6 +81,28 @@ def ols_quantiles(X, y, x_new, spread=1.0, taus=QUANTILES, loo=False):
     return np.sort(mu + spread * np.quantile(resid, taus)), beta
 
 
+def ols_quantiles_scaled(X, y, x_new, W, w_new, taus=QUANTILES, loo=True):
+    """
+    Location-scale version of ols_quantiles (experiment, docs/DECISIONS.md "calibration of the energy
+    intervals"): the residual size depends on covariates W (e.g. season, wind forecast).
+        log(|e_i| + 0.01 sd(e)) = g0 + g'w_i  (OLS)  ->  s_i = exp(.)
+        q_tau = x_new' beta + s(w_new) * quantile_tau(e_i / s_i)
+    s(w_new) is clipped to the range of the fitted s_i (no extrapolation of the width).
+    """
+    X1 = np.column_stack([np.ones(len(X)), X])
+    beta, *_ = np.linalg.lstsq(X1, y, rcond=None)
+    resid = y - X1 @ beta
+    if loo:
+        h = np.einsum("ij,jk,ik->i", X1, np.linalg.pinv(X1.T @ X1), X1)
+        resid = resid / (1 - np.clip(h, 0, 0.99))
+    mu = float(np.concatenate([[1.0], np.atleast_1d(x_new)]) @ beta)
+    W1 = np.column_stack([np.ones(len(W)), W])
+    g, *_ = np.linalg.lstsq(W1, np.log(np.abs(resid) + 0.01 * resid.std()), rcond=None)
+    s = np.exp(W1 @ g)
+    s_new = float(np.clip(np.exp(np.concatenate([[1.0], np.atleast_1d(w_new)]) @ g), s.min(), s.max()))
+    return np.sort(mu + s_new * np.quantile(resid / s, taus)), beta
+
+
 def ols_table(X, y, names):
     """
     Coefficient table of an OLS fit with intercept (same fit as ols_quantiles), one dict per term:

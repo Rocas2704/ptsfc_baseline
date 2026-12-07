@@ -54,6 +54,9 @@ CFG = dict(
     # v6 (docs/DECISIONS.md): extra regressor solar x (t - t_target) in years (PV build-out); True or list
     # of targets. Backtest 2026-12-02: res_demand QS 3.424 -> 3.222 (-5.9 %, CI > 0); demand no gain.
     energy_solar_trend=["res_demand"],
+    # EXPERIMENT (docs/DECISIONS.md, calibration of the energy intervals): residual size depends on season +
+    # one weather forecast, dict target -> NWP feature, e.g. dict(res_demand="wind_power", demand="hdd"); None = off
+    energy_hetero_scale=None,
     wind_power_curve=dict(cut_in=3.0, rated=12.0, cut_out=25.0),
     hdd_base=15.0,               # heating degrees = max(hdd_base - temp, 0)
 

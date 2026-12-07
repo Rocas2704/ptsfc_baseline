@@ -46,6 +46,30 @@ Out-of-sample result of this week (filled in later): skill per target
 * **Known risks:** three candidates × two targets on the same 52 weeks (multiple testing – a borderline
   pass counts as weak evidence); log-|residual| regression on ~100 rows is noisy; ACI with weekly
   origins has only ~6 updates per week and may react slowly.
+* **Result (2026-12-07, `python research/exp_energy_calibration.py --offline`, 51 scored origins
+  + 26 warm-up, 306 cases per target; `runs/experiments/energy_calibration/`):**
+
+  | target | candidate | QS ref → cand | gain | 95 % CI | cov95 ref → cand | winter cov95 |
+  |---|---|---|---|---|---|---|
+  | res_demand | hetero | 3.223 → 3.220 | +0.1 % | [−0.051, 0.060] | 89.2 → 88.9 % | 86.5 → 93.8 % |
+  | res_demand | aci | 3.223 → 3.242 | −0.6 % | [−0.072, 0.043] | 89.2 → 91.8 % | 86.5 → 91.7 % |
+  | res_demand | hetero+aci | 3.223 → 3.228 | −0.1 % | [−0.084, 0.086] | 89.2 → 91.2 % | 86.5 → 95.8 % |
+  | demand | hetero | 1.180 → 1.210 | −2.5 % | [−0.066, −0.003] | 89.5 → 85.9 % | 82.3 → 70.8 % |
+  | demand | aci | 1.180 → 1.170 | +0.9 % | [−0.023, 0.051] | 89.5 → 90.5 % | 82.3 → 84.4 % |
+  | demand | hetero+aci | 1.180 → 1.213 | −2.7 % | [−0.067, 0.002] | 89.5 → 88.6 % | 82.3 → 78.1 % |
+
+  * res_demand `hetero` does what it should for the *coverage* (wider in winter: mean 95 % width
+    23.2 → 30.8 GW, coverage 86.5 → 93.8 %; narrower in summer) but the quantile score does not move:
+    the score is dominated by the median error, not by the tails.
+  * demand `hetero` is significantly worse (the hdd-based scale makes winter intervals *narrower*).
+  * ACI: no gain; demand second half significantly worse. The adjusted levels drift (res_demand
+    q0.025 → 0.008), i.e. it mainly widens the lower tail.
+  * Diagnostic (reference): share of observations below q0.025 is 6.9 % (res_demand) and 5.6 %
+    (demand) instead of 2.5 %; the upper tail is fine (96.1 %, 95.1 % below q0.975). The miscalibration
+    is a **lower-tail** problem, not a symmetric width problem.
+* **Decision: all candidates rejected** (no CI lower bound > 0). Code stays on the branch, switched off
+  (`energy_hetero_scale=None`); nothing for `main`. Possible follow-up (would be a new experiment):
+  an asymmetric correction of the lower tail only.
 
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 
