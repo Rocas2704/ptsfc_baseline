@@ -18,6 +18,34 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: calibration of the energy intervals (branch `07.12-Daniel-New-Model-Ideas`)
+
+*Pre-registered 2026-12-07, before any result was computed.*
+
+* **Motivation:** energy intervals are too narrow in winter (95 % coverage 83–85 %, 50 % about 36 %) and
+  their width hardly follows the weather situation: the residual quantiles are one pooled set from the
+  last ~104 same-weekday rows, all seasons mixed.
+* **Candidate A – `hetero` (weather- and season-dependent width):** location-scale residuals. After the
+  v6 mean regression, regress log(|LOO residual| + 0.01·sd) on a small fixed set of scale covariates
+  W = (sin, cos of day of year, wind_power forecast for res_demand / hdd forecast for demand); the
+  standardised residuals e/ŝ give the empirical quantiles, the forecast is μ + ŝ(w_new)·quantile.
+  Fixed specification, no tuning.
+* **Candidate B – `aci` (adaptive conformal, Gibbs & Candès 2021):** per target and quantile level the
+  nominal level is adjusted after every past case, τ ← τ + γ(τ_nom − 1{y < q}), γ = 0.01, clipped to
+  [0.005, 0.995]; the forecast uses the empirical residual quantile at the adjusted level. Updates use
+  only cases observed before the forecast Wednesday (all six horizons of earlier origins). Warm-up: the
+  26 Wednesdays before the evaluation window. Fixed γ, no tuning.
+* **Candidate C – `hetero+aci`:** both together.
+* **Reference:** current `main` (v6), same origins.
+* **Design and acceptance rule:** as before (52 Wednesdays, paired, 4-week block bootstrap; per target
+  and candidate: gain > 0 with CI lower bound > 0, 95 % coverage not worse by > 3 pp, gain positive in
+  both halves). Winter/summer coverage and quantile hit rates are diagnostics.
+  If several candidates pass, the stateless `hetero` is preferred unless a more complex one beats it in
+  a paired comparison with CI lower bound > 0.
+* **Known risks:** three candidates × two targets on the same 52 weeks (multiple testing – a borderline
+  pass counts as weak evidence); log-|residual| regression on ~100 rows is noisy; ACI with weekly
+  origins has only ~6 updates per week and may react slowly.
+
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 
 *Pre-registered 2026-12-01, before any result was computed. Follow-up declared in the experiment below.*
