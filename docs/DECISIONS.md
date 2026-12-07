@@ -18,6 +18,34 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: multi-model weather regressors for the energy model (branch `07.12-Daniel-New-Model-Ideas`)
+
+*Pre-registered 2026-12-07, before any result was computed (the downloads were still running).*
+
+* **Motivation (diagnostics of 2026-12-07, `research/diag_energy_oracle.py`, not candidates):**
+  * Running the energy model with ECMWF at lead 0 (≈ observed weather) instead of the real lead lowers
+    the res_demand QS from 3.223 to 2.939 (−9 %), but not the demand QS (1.180 → 1.199). Better
+    weather input can help res_demand only.
+  * Holiday target days (26.12., Good Friday, 1 May, …) carry ~30 % of the demand QS and create
+    most of the "too many observations below q0.025" (demand 5.6 % → 2.9 % without them,
+    res_demand 6.9 % → 4.7 %). The team does not submit for holidays, so they are noise for decisions.
+* **Hypothesis:** the equal-weight mean of several weather models is a more accurate regressor than
+  ECMWF IFS alone (forecast combination) and lowers the res_demand QS.
+* **Only change:** `cfg["energy_nwp_models"]` = ECMWF IFS + every further Open-Meteo model of
+  `ens_models` whose archive covers ≥ 90 % of the hours 2024-01-01…2026-12-06 for every energy
+  feature at lead days 2 and 3 (inclusion rule fixed before results; models are averaged point by
+  point first, then over the models available at that time). Weights equal, no tuning, no selection
+  by score. The regressor definitions and everything else stay as in `main` (v6).
+* **Reference:** current `main` (v6), same origins.
+* **Evaluation:** 52 Wednesdays, paired, 4-week block bootstrap. **Primary set: target days that are
+  not holidays** (`is_special_day` false), because live targets are never holidays; all days are
+  reported as secondary. Acceptance per target as before (gain > 0 with CI lower bound > 0, 95 %
+  coverage not worse by > 3 pp, gain positive in both halves) on the primary set.
+  res_demand is the target of the hypothesis; demand is evaluated with the same rule but not expected
+  to gain (see diagnostic).
+* **Known risks:** some models have shorter archives or gaps (the mean then mixes model sets over
+  time); 100 m wind is interpolated differently by the models; sixth experiment on the same weeks.
+
 ## Experiment: calibration of the energy intervals (branch `07.12-Daniel-New-Model-Ideas`)
 
 *Pre-registered 2026-12-07, before any result was computed.*
