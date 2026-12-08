@@ -120,6 +120,14 @@ CFG = dict(
         wind=dict(mean=["wdir_u", "wdir_v"], var=[]),   # EXPERIMENT: ECMWF wind direction (unit vector)
     ),
     ens_cov_ridge=0.3,
+    # EXPERIMENT, OFF (vars=[]): extra covariates, one row per variant, same EMOS otherwise (switch on: --ens-cov).
+    #   mm_sd = log sd across the 8 centres (wind: sqrt scale) in the variance; cloud = ECMWF cloud cover (download).
+    ens_compare_cov=dict(vars=[], variants={
+        "ens_mmsd": dict(vars=["temperature", "wind"], cov=dict(
+            temperature=dict(mean=["wind_fc", "obs_lag"], var=["mm_sd"]), wind=dict(mean=["wdir_u", "wdir_v"], var=["mm_sd"]))),
+        "ens_cloud_m": dict(vars=["temperature"], cov=dict(temperature=dict(mean=["wind_fc", "obs_lag", "cloud"], var=[]))),
+        "ens_cloud_v": dict(vars=["temperature"], cov=dict(temperature=dict(mean=["wind_fc", "obs_lag"], var=["cloud"]))),
+    }),
     # EXPERIMENT, OFF (vars=[]): weighted CRPS fit. Rows "ens_w_*" vs "model"; switch on with --ens-w.
     #   halflife: weight 0.5**(age/halflife) (days); season: factor for rows OUTSIDE the recent window (earlier years)
     ens_compare_w=dict(vars=[], variants={
@@ -188,6 +196,8 @@ CFG = dict(
         ("wind", "model", "ens_w_hl"), ("wind", "model", "ens_w_s2"), ("wind", "model", "ens_w_s05"),   # EXPERIMENT (--ens-w)
         ("temperature", "model", "ens_so30"), ("temperature", "model", "ens_so45"), ("temperature", "model", "ens_so60"),
         ("wind", "model", "ens_so30"), ("wind", "model", "ens_so45"), ("wind", "model", "ens_so60"),
+        ("temperature", "model", "ens_mmsd"), ("wind", "model", "ens_mmsd"),
+        ("temperature", "model", "ens_cloud_m"), ("temperature", "model", "ens_cloud_v"),   # EXPERIMENT (--ens-cov)
         ("temperature", "ens_sd0", "ens_sd"),     # EXPERIMENT (only with --ens-sd): spread in the variance
         ("wind", "ens_sd0", "ens_sd"),
         ("temperature", "ecmwf_ens_approx", "model"),   # vs. course benchmark (approximation, mean + spread)

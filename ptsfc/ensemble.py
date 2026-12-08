@@ -117,6 +117,9 @@ def load_station_ensemble(cfg, end):
 
     # v4: downloaded covariates (only the ones that are used)
     used = {c for spec in cfg.get("ens_covariates", {}).values() for c in spec.get("mean", []) + spec.get("var", [])}
+    for sp in (cfg.get("ens_compare_cov") or {}).get("variants", {}).values():       # EXPERIMENT (off): extra covariates
+        if cfg["ens_compare_cov"].get("vars"):
+            used |= {c for spec in sp["cov"].values() for c in spec.get("mean", []) + spec.get("var", [])}
     used |= {DERIVED_COV[c][0] for c in list(used) if c in DERIVED_COV}
     parts = []
     for name, var in cfg.get("ens_cov_download", {}).items():
@@ -189,6 +192,30 @@ def _mm_mean(E, var, k, times, live=False):
         return np.nanmean(np.column_stack(cols), axis=1)
 
 
+def _mm_log_sd(E, var, k, times, f, live=False):
+    """log of the standard deviation across the centres' lead-k forecasts (f = transformation, sqrt for wind)."""
+    if var not in E:
+        return np.full(len(times), np.nan)
+    D, times, cols = E[var], pd.DatetimeIndex(times), []
+    for m in models_in(D):
+        c = f"{m}|d{k}"
+        if c in D:
+            v = D[c].reindex(times).to_numpy(float)
+            if live and np.isnan(v).any() and f"{m}|d0" in D:
+                v = np.where(np.isnan(v), D[f"{m}|d0"].reindex(times).to_numpy(float), v)
+            cols.append(f(v))
+    if len(cols) < 2:
+        return np.full(len(times), np.nan)
+    X = np.column_stack(cols)
+    ok = np.isfinite(X).sum(axis=1) >= 2
+    Xo = np.where(ok[:, None], X, 0.0)
+    n = np.isfinite(Xo).sum(axis=1)
+    mu = np.nansum(Xo, axis=1) / np.maximum(n, 1)
+    sd = np.sqrt(np.nansum((Xo - mu[:, None]) ** 2, axis=1) / np.maximum(n - 1, 1))
+    with np.errstate(all="ignore"):
+        return np.where(ok, np.log(np.clip(sd, 1e-3, None)), np.nan)
+
+
 def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
     """
     Values of one covariate at `times` (target times). lag = distance to the last same-clock-hour
@@ -205,6 +232,8 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
             return np.nanmean(np.column_stack(errs), axis=1)
     if name == "obs_lag":
         return f(W[var].reindex(times - lag).to_numpy(float))
+    if name == "mm_sd":                            # log sd across the centres (lead k), wind on the sqrt scale
+        return _mm_log_sd(E, var, k, times, f, live)
     if name == "temp_fc":
         return _mm_mean(E, "temperature", k, times, live)
     if name == "wind_fc":
