@@ -18,6 +18,33 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Experiment: capacity-weighted wind regions incl. offshore for res_demand (branch `exp/carolin/wind-regions`)
+
+*Pre-registered 2026-12-08 (Carolin), before any result of the candidate was computed.*
+
+* **Motivation:** diagnostics of the current model (v6) on the 52 Wednesdays before 2026-12-02, without holidays:
+  the res_demand QS is 2.26 / 2.68 / 4.04 for low / medium / high forecast wind power. Lead-0 weather instead
+  of lead 2/3 only lowers the QS from 2.99 to 2.68, so most of the error is not forecast error. `wind_power` is
+  the plain mean of 5 onshore points; about 40 % of the installed capacity (North and Baltic Sea, NW, RP, SL, HE,
+  BY, BW) is in regions without a point, while Rostock has 20 % of the weight for about 5 % of the capacity.
+* **Hypothesis:** a wind power proxy that follows the location of the turbines lowers the res_demand QS.
+* **Only change:** `cfg["energy_wind_regions_on"] = True`: 24 points in 11 regions, power curve per point, equal
+  weights within a region, regions weighted by installed capacity (2026-06-30: 69.95 GW onshore, 10.82 GW
+  offshore). Still one regressor `wind_power`, no extra parameter. demand does not use wind and is unchanged.
+  Points and weights were fixed from the capacity statistics, not tuned on scores.
+* **Reference:** current model of `main` (v6, incl. `energy_solar_trend=["res_demand"]`), same origins.
+* **Design:** the 52 Wednesdays before 2026-12-02 (as in the experiments below), six horizons, scores averaged per
+  origin first; 95 % circular block-bootstrap CI (4-week blocks, 2000 resamples).
+  `python research/exp_wind_regions.py --date 2026-12-02 --offline`.
+* **Acceptance rule:** adopt only if gain QS(ref) − QS(cand) > 0 with CI lower bound > 0, AND 95 % coverage not
+  worse than the reference by more than 3 pp, AND the gain is positive in both halves of the year.
+  Horizon, season, wind-tercile and no-holiday breakdowns are diagnostics only.
+* **Known risks (stated in advance):** capacities of mid-2026 are applied to the whole training period (slight
+  look-ahead; the shares should change less than the total); one onshore power curve for all turbines, also
+  offshore; curtailment is ignored; the motivation comes from the same 52 weeks, which were already used
+  for several energy experiments.
+  If it fails, points and weights are not re-tuned on these weeks.
+
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 
 *Pre-registered 2026-12-01, before any result was computed. Follow-up declared in the experiment below.*

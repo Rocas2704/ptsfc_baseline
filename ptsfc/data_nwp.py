@@ -117,6 +117,40 @@ def load_station_nwp(cfg, end):
     return S
 
 
+def weighted_mean(parts, weights, min_share=0.8):
+    """
+    Weighted mean of equally labelled frames (index = time, columns = lead days). Missing values are left out
+    and the weights renormalised; NaN where the available points carry less than min_share of the total weight.
+    """
+    total, num, den = float(sum(weights)), None, None
+    idx = parts[0].index
+    for d in parts[1:]:
+        idx = idx.union(d.index)
+    for d, w in zip(parts, weights):
+        d = d.reindex(idx)
+        a, b = d.fillna(0.0) * w, d.notna() * float(w)
+        num, den = (a, b) if num is None else (num + a, den + b)
+    return (num / den.where(den > 0)).where(den >= min_share * total - 1e-9)
+
+
+def regional_wind_power(cfg, end):
+    """Capacity-weighted wind power proxy (cfg["energy_wind_regions"]); the power curve is applied per point."""
+    parts, weights = [], []
+    for gw, points in cfg["energy_wind_regions"].values():
+        for name, lat, lon in points:
+            w = gw / len(points)
+            try:
+                d = fetch_point(cfg, name, lat, lon, "wind_speed_100m", end)
+                d = d.apply(lambda c: pd.Series(wind_power(c, **cfg["wind_power_curve"]), index=c.index))
+            except Exception as e:  # noqa: BLE001
+                msg("WARNING: NWP point %s skipped (%s)", name, e)
+                d = pd.DataFrame(columns=[f"x_d{k}" for k in range(cfg["nwp_max_lead_day"] + 1)], dtype=float,
+                                 index=pd.DatetimeIndex([], tz="UTC"))   # keeps its weight in the total
+            parts.append(d)
+            weights.append(w)
+    return weighted_mean(parts, weights, cfg["energy_wind_min_share"])
+
+
 def load_energy_nwp(cfg, end):
     """
     Germany-wide regressors per lead day (columns <name>_d0..3), averaged over the locations in config:
@@ -135,7 +169,10 @@ def load_energy_nwp(cfg, end):
                 msg("WARNING: NWP point %s skipped (%s)", name, e)
         return pd.concat(parts).groupby(level=0).mean() if parts else None
 
-    out["wind_power"] = mean_over("wind", "wind_speed_100m", lambda c: wind_power(c, **cfg["wind_power_curve"]))
+    if cfg.get("energy_wind_regions_on", False):
+        out["wind_power"] = regional_wind_power(cfg, end)
+    else:
+        out["wind_power"] = mean_over("wind", "wind_speed_100m", lambda c: wind_power(c, **cfg["wind_power_curve"]))
     out["solar"] = mean_over("solar", "shortwave_radiation")
     out["temp"] = mean_over("load", "temperature_2m")
     if out["temp"] is not None:

@@ -54,6 +54,25 @@ CFG = dict(
     # v6 (docs/DECISIONS.md): extra regressor solar x (t - t_target) in years (PV build-out); True or list
     # of targets. Backtest 2026-12-02: res_demand QS 3.424 -> 3.222 (-5.9 %, CI > 0); demand no gain.
     energy_solar_trend=["res_demand"],
+    # EXPERIMENT (docs/DECISIONS.md), OFF: wind_power = capacity-weighted mean over regions incl. offshore
+    # instead of the plain mean of energy_nwp_points["wind"]. region -> (installed GW on 2026-06-30, points);
+    # the capacity of a region is split equally over its points. Sources: FA Wind und Solar (onshore),
+    # Deutsche WindGuard (offshore), status reports first half of 2026.
+    energy_wind_regions_on=False,
+    energy_wind_min_share=0.8,   # wind_power is missing if points with < 80 % of the capacity have data
+    energy_wind_regions=dict(
+        north_sea=(8.987, [("wr_borkum", 54.00, 6.50), ("wr_helgoland", 54.45, 7.70), ("wr_sylt", 55.00, 7.20)]),
+        baltic_sea=(1.831, [("wr_arkona", 54.80, 14.10)]),
+        ni_hb=(14.513, [("emden", 53.37, 7.21), ("wr_cuxhaven", 53.70, 8.80), ("wr_nienburg", 52.60, 9.20)]),
+        sh_hh=(10.094, [("husum", 54.48, 9.05), ("wr_heide", 54.10, 9.00), ("wr_fehmarn", 54.40, 11.10)]),
+        bb_be=(9.661, [("cottbus", 51.76, 14.33), ("wr_prenzlau", 53.30, 13.90), ("wr_jueterbog", 52.00, 13.10)]),
+        nw=(9.563, [("wr_paderborn", 51.60, 8.80), ("wr_borken", 51.90, 6.90), ("wr_eifel", 50.70, 6.40)]),
+        st_sn_th=(9.048, [("magdeburg", 52.13, 11.62), ("wr_halle", 51.40, 11.90), ("wr_erfurt", 51.10, 11.00)]),
+        by_bw=(5.062, [("wr_ansbach", 49.40, 10.40), ("wr_ostalb", 48.90, 10.00)]),
+        rp_sl=(4.973, [("wr_hunsrueck", 50.00, 7.40), ("wr_alzey", 49.75, 8.10)]),
+        mv=(4.125, [("rostock", 54.09, 12.10), ("wr_neubrandenburg", 53.60, 13.50)]),
+        he=(2.911, [("wr_vogelsberg", 50.50, 9.20)]),
+    ),
     wind_power_curve=dict(cut_in=3.0, rated=12.0, cut_out=25.0),
     hdd_base=15.0,               # heating degrees = max(hdd_base - temp, 0)
 
