@@ -89,6 +89,7 @@ def parse_args(argv=None):
     p.add_argument("--force", action="store_true", help="with --final: replace an existing final submission (old one kept)")
     p.add_argument("--allow-dirty", action="store_true", help="with --final: allow uncommitted code changes (recorded)")
     p.add_argument("--offline", action="store_true", help="use only the cached data in data/")
+    p.add_argument("--ens-sd", action="store_true", help="experiment: add row ens_sd (ECMWF-ENS spread in the variance); not submitted")
     p.add_argument("--no-backtest", action="store_true", help="skip the backtest (faster)")
     p.add_argument("--no-plots", action="store_true", help="skip the plots")
     p.add_argument("--backtest-weeks", type=int, help="override cfg['backtest_weeks']")
@@ -104,6 +105,8 @@ def main(argv=None, cfg=CFG):
         cfg["forecast_date"] = args.date
     if args.offline:
         cfg["offline"] = True
+    if args.ens_sd:
+        cfg["ens_compare_sd"] = dict(vars=["temperature", "wind"])
     if args.no_backtest:
         cfg["run_backtest"] = False
     if args.no_plots:
