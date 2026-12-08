@@ -122,7 +122,8 @@ CFG = dict(
     ens_cov_ridge=0.3,
     # EXPERIMENT, OFF (vars=[]): extra row "ens_sd" = submitted EMOS + log ECMWF-ENS spread in the variance.
     # Switch on for a run with: python run_pipeline.py --ens-sd (never changes "model").
-    ens_compare_sd=dict(vars=[]),
+    # ens_sd0 = same EMOS without the spread, both with a 90-day window (the spread archive starts 2026-03).
+    ens_compare_sd=dict(vars=[], cfg=dict(ens_window_days=90, ens_season_days=-1, ens_min_rows=60)),
     ens_err_days=3,
     ens_cov_download=dict(cloud="cloud_cover", sw="shortwave_radiation", dew="dew_point_2m",
                           wdir="wind_direction_10m"),   # wdir -> covariates wdir_u / wdir_v
@@ -172,8 +173,8 @@ CFG = dict(
         ("wind", "mos", "model"),
         ("wind", "ens_eq", "model"),
         ("wind", "ens_v3", "model"),              # EXPERIMENT: wind direction vs. current wind EMOS
-        ("temperature", "model", "ens_sd"),       # EXPERIMENT (only with --ens-sd): spread in the variance
-        ("wind", "model", "ens_sd"),
+        ("temperature", "ens_sd0", "ens_sd"),     # EXPERIMENT (only with --ens-sd): spread in the variance
+        ("wind", "ens_sd0", "ens_sd"),
         ("temperature", "ecmwf_ens_approx", "model"),   # vs. course benchmark (approximation, mean + spread)
         ("wind", "ecmwf_ens_approx", "model"),
     ],
