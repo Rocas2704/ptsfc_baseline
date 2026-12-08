@@ -109,6 +109,9 @@ CFG = dict(
     #   recent_err mean error of the centres (lead 1) over the last ens_err_days days
     #   cloud, sw, dew  ECMWF cloud cover / shortwave radiation / dew point at the station (download,
     #                   see ens_cov_download; not backtested yet)
+    #   ens_sd     log spread of the ECMWF 51-member ensemble (lead k; wind on the sqrt scale). Meant for
+    #              "var". Needs the ensemble mean/spread archive (ens_bench_mean_model). PRE-REGISTERED
+    #              EXPERIMENT (docs/DECISIONS.md), not used until backtested.
     # Backtest 25.11.2026 (daily origins, 52 weeks, temperature): wind_fc + obs_lag + 30-day window
     # + ridge 0.3: QS 0.690 -> 0.670 (-2.9 %, bootstrap CI > 0, gain in both halves of the year);
     # recent_err, wind_fc in the variance and the empirical distribution: no gain.
@@ -122,6 +125,23 @@ CFG = dict(
                           wdir="wind_direction_10m"),   # wdir -> covariates wdir_u / wdir_v
     # extra row "ens_v3" = the week-3 EMOS (no covariates, 90-day window) for the paired comparison
     ens_compare_v3=dict(vars=["temperature", "wind"], cfg=dict(ens_window_days=90, ens_covariates={})),
+
+    # ------------------------- Course weather benchmark: raw ECMWF-ENS (ptsfc/ecmwf_ens.py) --
+    # The course scores temperature/wind against the 51 raw ECMWF IFS 0.25 ensemble members (latest run on
+    # Wednesday afternoon, quantile() type 7). Open-Meteo keeps the members only ~3 days, so they are
+    # archived on the Wednesday (run_pipeline.py --final, or python archive_ecmwf_ens.py) and the
+    # evaluation of our submissions uses that archive as the weather reference.
+    ens_bench_url="https://ensemble-api.open-meteo.com/v1/ensemble",
+    ens_bench_model="ecmwf_ifs025",
+    ens_bench_min_members=40,
+    ens_bench_earliest_utc=12,   # do not archive before 12 UTC on the Wednesday (06 UTC run not out yet)
+    dir_ens_bench="benchmarks/ecmwf_ens",   # tracked in git (small: 12 target hours x 51 members per week)
+    # Backtest approximation: ensemble mean + spread (kept longer by Open-Meteo) -> normal quantiles,
+    # row "ecmwf_ens_approx". Model id NOT verified yet: python research/check_ens_mean_archive.py.
+    # If it cannot be loaded, the row and the "ens_sd" covariate are simply skipped.
+    ens_bench_approx=True,
+    ens_bench_mean_model="ecmwf_ifs025_ensemble_mean",
+    ens_bench_mean_url=None,     # None = nwp_url (Previous Runs API: lead-day columns)
 
     # ---------------------------------------------- NWP (Open-Meteo, ECMWF) --
     nwp_enabled=True,
@@ -146,6 +166,8 @@ CFG = dict(
         ("wind", "mos", "model"),
         ("wind", "ens_eq", "model"),
         ("wind", "ens_v3", "model"),              # EXPERIMENT: wind direction vs. current wind EMOS
+        ("temperature", "ecmwf_ens_approx", "model"),   # vs. course benchmark (approximation, mean + spread)
+        ("wind", "ecmwf_ens_approx", "model"),
     ],
     bootstrap_block_days=28,
     bootstrap_n=2000,

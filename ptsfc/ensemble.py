@@ -36,6 +36,10 @@ v4 covariates (cfg["ens_covariates"][var] = dict(mean=[...], var=[...]), standar
     wdir_u, wdir_v  unit-vector components of the ECMWF 10 m wind direction (needs "wdir" in
                 ens_cov_download): wdir_u = -sin(dir) > 0 for westerly, wdir_v = -cos(dir) > 0 for
                 southerly flow. Direction is circular, so the angle itself cannot enter linearly. [download]
+    ens_sd      log spread (sd of the 51 members) of the ECMWF ensemble for T, lead k. Wind on the
+                square-root scale (delta method: sd / (2 sqrt(mean))). Meant for the variance:
+                sigma^2 = exp(c + delta * log sd) + ... ~ sd^delta, i.e. flow-dependent uncertainty from a
+                real probabilistic system, not only from the disagreement of deterministic runs. [download]
 A covariate that is missing for T is dropped for that forecast (the model still runs without it).
 
 Parameters are estimated by minimising the mean CRPS (closed form for the normal, analytic
@@ -63,6 +67,7 @@ SQRT_PI = np.sqrt(np.pi)
 DERIVED_COV = {"wdir_u": ("wdir", lambda d: -np.sin(np.deg2rad(d))),
                "wdir_v": ("wdir", lambda d: -np.cos(np.deg2rad(d)))}
 COV_KEY = "_cov"                                   # E[COV_KEY]: downloaded ECMWF station covariates
+BENCH_KEY = "_ensbench"                            # E[BENCH_KEY]: ECMWF-ENS mean/spread (ptsfc/ecmwf_ens.py)
 
 
 # ===================================================================== DATA ==
@@ -125,6 +130,15 @@ def load_station_ensemble(cfg, end):
     if parts:
         E[COV_KEY] = pd.concat(parts, axis=1).sort_index()
         msg("Ensemble covariates downloaded: %s", sorted({c.rsplit("_d", 1)[0] for c in E[COV_KEY].columns}))
+
+    # ECMWF-ENS mean/spread: backtest approximation of the course benchmark + covariate "ens_sd"
+    if cfg.get("ens_bench_approx") or "ens_sd" in used:
+        from .ecmwf_ens import load_ens_mean_spread
+        try:
+            E[BENCH_KEY] = load_ens_mean_spread(cfg, end)
+            msg("ECMWF-ENS mean/spread loaded: %s to %s", E[BENCH_KEY].index.min(), E[BENCH_KEY].index.max())
+        except Exception as e:  # noqa: BLE001
+            msg("WARNING: ECMWF-ENS mean/spread unavailable (%s) -> row ecmwf_ens_approx and covariate ens_sd skipped", e)
     return E
 
 
@@ -195,6 +209,8 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
         return _mm_mean(E, "temperature", k, times, live)
     if name == "wind_fc":
         return _mm_mean(E, "wind", k, times, live)
+    if name == "ens_sd":
+        return ens_log_sd(E.get(BENCH_KEY), var, k, times, cfg, live)
     C = E.get(COV_KEY)
     src, fn = DERIVED_COV.get(name, (name, None))
     col = f"{src}_d{k}"
@@ -204,6 +220,25 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
     if live and np.isnan(v).any() and f"{src}_d0" in C:
         v = np.where(np.isnan(v), C[f"{src}_d0"].reindex(times).to_numpy(float), v)
     return fn(v) if fn is not None else v
+
+
+def ens_log_sd(A, var, k, times, cfg, live=False):
+    """log of the ECMWF-ENS spread at `times` (lead k); wind on the square-root scale if wind_sqrt."""
+    times = pd.DatetimeIndex(times)
+    if A is None or f"{var}_sd_d{k}" not in A:
+        return np.full(len(times), np.nan)
+
+    def col(c):
+        v = A[f"{var}_{c}_d{k}"].reindex(times).to_numpy(float) if f"{var}_{c}_d{k}" in A else np.full(len(times), np.nan)
+        if live and np.isnan(v).any() and f"{var}_{c}_d0" in A:
+            v = np.where(np.isnan(v), A[f"{var}_{c}_d0"].reindex(times).to_numpy(float), v)
+        return v
+
+    sd = col("sd")
+    if var == "wind" and cfg.get("wind_sqrt"):
+        sd = sd / (2 * np.sqrt(np.clip(col("mean"), 0.25, None)))   # delta method: sd of sqrt(X)
+    with np.errstate(all="ignore"):
+        return np.log(np.clip(sd, 1e-3, None))
 
 
 # ===================================================================== EMOS ==

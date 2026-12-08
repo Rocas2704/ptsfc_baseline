@@ -31,6 +31,7 @@ merges their own model change.
 | Thu – Mon | Experiments on branches `exp/<name>/<topic>`; one PR per change. | Modellers |
 | **Tue 18:00 – freeze** | Accepted PRs are merged into `main`. After the freeze no model/config change for this week. Preview run on `main`: `python run_pipeline.py --note "tuesday preview"`. Check plots and the manifest (did any model fall back?). | Reviewer, Operator |
 | **Wed morning** | On a clean, up-to-date `main`: `python run_pipeline.py --final`, upload `submissions/<date>/<date>_MonteCarloMafia.csv`, commit + push that folder. | Operator |
+| **Wed afternoon (after 13:00 German time)** | `python archive_ecmwf_ens.py` - archives the course weather benchmark (raw ECMWF-ENS, 51 members, the run the course uses). Commit + push `benchmarks/ecmwf_ens/<date>.csv` and `.json`. **Cannot be done later**: Open-Meteo keeps the members only ~3 days and always serves the latest run. (`--final` does it automatically if it runs after 12 UTC.) | Operator |
 
 If something breaks on Wednesday: re-run with `--offline` (cached data) or with the previous week's
 commit (`git checkout <commit from last manifest>`), never with untested changes. Document it.

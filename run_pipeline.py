@@ -203,11 +203,17 @@ def main(argv=None, cfg=CFG):
 
     # 4) Final: copy the auditable record into submissions/<date>/ (tracked in git)
     if args.final:
+        # course weather benchmark (raw ECMWF-ENS): only downloadable on the Wednesday itself
+        from ptsfc.ecmwf_ens import archive_members
+        bench = archive_members(cfg, fd)
+        if bench is None:
+            msg("WARNING: ECMWF-ENS benchmark NOT archived -> run `python archive_ecmwf_ens.py` this afternoon.")
         target = mf.guard_final(cfg["dir_archive"], fd, sub_name, force=args.force)
         for name in (sub_name, "manifest.json", "all_models.csv", "coefficients.csv", "backtest_scores.csv", "comparisons.csv"):
             if os.path.exists(out(name)):
                 shutil.copy(out(name), os.path.join(target, name))
-        msg("FINAL submission recorded in %s -> upload %s and commit that folder.", target, os.path.join(target, sub_name))
+        msg("FINAL submission recorded in %s -> upload %s and commit that folder%s.", target,
+            os.path.join(target, sub_name), f" and {bench}" if bench else "")
     msg("Energy: %s | Weather submitted: %s", info["energy_model_used"],
         ", ".join(f"{v} = {m}" for v, m in info["weather_model_used"].items()))
     msg("Done (%s run). Files in %s", mode, run_dir)

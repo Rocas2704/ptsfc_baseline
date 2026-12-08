@@ -49,10 +49,11 @@ def _to_frame(js):
                          for k, vals in h.items() if k != "time"}, index=idx)
 
 
-def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None):
+def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None, url=None):
     """
     Hourly series of one variable at one location, all lead days; cached in data/ and refreshed incrementally.
-    model: Open-Meteo model id (default cfg["nwp_model"]); max_lead: last lead day (default cfg["nwp_max_lead_day"]).
+    model: Open-Meteo model id (default cfg["nwp_model"]); max_lead: last lead day (default cfg["nwp_max_lead_day"]);
+    url: API endpoint (default cfg["nwp_url"], the Previous Runs API).
     Returns columns x_d0..x_d<max_lead>.
     """
     model = model or cfg["nwp_model"]
@@ -77,7 +78,7 @@ def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None):
             p = dict(latitude=f"{lat:.4f}", longitude=f"{lon:.4f}", hourly=",".join(cols), models=model,
                      wind_speed_unit="ms", timezone="GMT", start_date=f"{s:%Y-%m-%d}", end_date=f"{e:%Y-%m-%d}")
             try:
-                parts.append(_to_frame(_get(cfg["nwp_url"], p)))
+                parts.append(_to_frame(_get(url or cfg["nwp_url"], p)))
             except ValueError as ex:            # invalid request: usually unknown model id -> stop for this model
                 n_fail += 1
                 msg("WARNING: NWP %s %s %s..%s rejected (%s)", model, name, s.date(), e.date(), ex)
