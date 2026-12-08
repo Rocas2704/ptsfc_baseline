@@ -107,6 +107,7 @@ def main(argv=None, cfg=CFG):
         cfg["offline"] = True
     if args.ens_sd:
         cfg["ens_compare_sd"] = dict(vars=["temperature", "wind"])
+        msg("EXPERIMENT --ens-sd ON: extra row ens_sd (not submitted)")
     if args.no_backtest:
         cfg["run_backtest"] = False
     if args.no_plots:
