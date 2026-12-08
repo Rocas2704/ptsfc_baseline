@@ -52,8 +52,8 @@ Out-of-sample result of this week (filled in later): skill per target
   (low −12 %, medium −19 %, high −13 %); without holidays 2.960 → 2.550 (−13.9 %). Mean training R² 0.839 → 0.881
   with the same training rows (89 on average). The bias is unchanged (−0.47 → −0.48 GW).
   High wind stays the weak spot: QS 3.27, 50 % coverage 34 % (reference 39 %), 95 % coverage 89 %.
-* **Decision: all three criteria met → proposed for `main` (needs review, CONTRIBUTING.md).** The switch stays off
-  until then. Correction: the pre-registered text said 24 points; the config of that commit has 26 (text fixed, points unchanged).
+* **Decision: all three criteria met → switched on in `main` as v7 on 2026-12-08 (Carolin; no separate PR review).**
+  Full pipeline backtest with the switch on/off: demand, temperature and wind are identical. Correction: the pre-registered text said 24 points; the config of that commit has 26 (text fixed, points unchanged).
 * **Re-scored with the evaluation rule of 2026-12-08 (below):** that rule reached this branch only after the result
   above was known; same cases, no refit, `stats`/checks of `research/rescore_energy.py`. Primary set (285 cases): QS 2.960 → 2.550
   (+13.9 %), 95 % CI [0.173, 0.719]; halves +12.2 % / +15.2 %; coverage 95 % 91.2 → 94.0 %; winter (66 cases)

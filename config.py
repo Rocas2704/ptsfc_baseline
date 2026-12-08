@@ -54,11 +54,11 @@ CFG = dict(
     # v6 (docs/DECISIONS.md): extra regressor solar x (t - t_target) in years (PV build-out); True or list
     # of targets. Backtest 2026-12-02: res_demand QS 3.424 -> 3.222 (-5.9 %, CI > 0); demand no gain.
     energy_solar_trend=["res_demand"],
-    # EXPERIMENT (docs/DECISIONS.md), OFF: wind_power = capacity-weighted mean over regions incl. offshore
+    # v7 (docs/DECISIONS.md; res_demand QS 3.222 -> 2.806, -12.9 %): wind_power = capacity-weighted mean over regions incl. offshore
     # instead of the plain mean of energy_nwp_points["wind"]. region -> (installed GW on 2026-06-30, points);
     # the capacity of a region is split equally over its points. Sources: FA Wind und Solar (onshore),
     # Deutsche WindGuard (offshore), status reports first half of 2026.
-    energy_wind_regions_on=False,
+    energy_wind_regions_on=True,
     energy_wind_min_share=0.8,   # wind_power is missing if points with < 80 % of the capacity have data
     energy_wind_regions=dict(
         north_sea=(8.987, [("wr_borkum", 54.00, 6.50), ("wr_helgoland", 54.45, 7.70), ("wr_sylt", 55.00, 7.20)]),
