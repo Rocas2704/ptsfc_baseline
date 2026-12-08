@@ -14,9 +14,18 @@ to be archived on the Wednesday itself. That is what archive_members() does (cal
 git: benchmarks/ecmwf_ens/<YYYY-MM-DD>.csv (+ .json with the request and the download time).
 
 For the BACKTEST only an approximation exists: the ensemble mean and spread, which Open-Meteo keeps
-longer (since ~March 2026). approx_quantiles() turns them into normal quantiles; see
-load_ens_mean_spread() and research/check_ens_mean_archive.py. It is labelled "ecmwf_ens_approx" and
-must not be read as the exact course benchmark.
+longer. approx_quantiles() turns them into normal quantiles; see load_ens_mean_spread(). It is labelled
+"ecmwf_ens_approx" and must not be read as the exact course benchmark.
+
+Verified with research/check_ens_mean_archive.py (run 2026-12-08, Frankfurt Airport, from 2026-03-01):
+  * Previous Runs API, model "ecmwf_ifs025_ensemble_mean": <var>, <var>_spread and their
+    _previous_day1..3 columns are served. Mean d0..d3: 100 % from 2026-03-01. Spread d1..d3: ~92-93 %,
+    from about 2026-03-21..23 (before that the backtest row is simply missing).
+  * "ecmwf_ifs025_ensemble" (members) has 0 % in the Previous Runs API; "ecmwf_ifs_ensemble_mean" is
+    not a valid model id; the Ensemble API accepts start_date only ~3 months back (no lead-day columns).
+Lead day: the targets (Thursday 00 UTC + 36..68 h) are Friday 12-20 UTC (_previous_day2, lead 54-62 h from
+the Wednesday 06 UTC run) and Saturday 12-20 UTC (_previous_day3, 78-86 h) - the same lead_day() as the
+deterministic NWP (models.lead_day). d0 (latest run) is only a live fallback, never used in the backtest.
 """
 import json
 import os
@@ -170,18 +179,21 @@ def load_archive(cfg, fd):
 def load_ens_mean_spread(cfg, end):
     """
     Ensemble mean and spread of ECMWF-ENS at the station per lead day, from the Previous Runs API
-    (model cfg["ens_bench_mean_model"], variables <var> and <var>_spread). Columns
-    "<name>_mean_d<k>" / "<name>_sd_d<k>". Raises if nothing could be loaded; the caller treats that
-    as "not available" (the model id is not verified yet: research/check_ens_mean_archive.py).
+    (model cfg["ens_bench_mean_model"] = ecmwf_ifs025_ensemble_mean, variables <var> and <var>_spread,
+    lead days _previous_day1..L). Columns "<name>_mean_d<k>" / "<name>_sd_d<k>". Downloads start at
+    cfg["ens_bench_mean_start_date"] (the archive starts 2026-03-01). Raises if nothing could be loaded;
+    the caller treats that as "not available".
     """
     from .data_nwp import fetch_point
-    from .ensemble import ens_max_lead
 
-    L, parts = ens_max_lead(cfg), []
+    # Only d1..nwp_max_lead_day (=3) are read (approx_forecast / ens_log_sd use lead_day(): Fri 2, Sat 3);
+    # _previous_day4 is neither needed nor verified, so it is not requested.
+    L, parts = cfg["nwp_max_lead_day"], []
     for name, var in VARS:
         for suffix, v in (("mean", var), ("sd", f"{var}_spread")):
             d = fetch_point(cfg, "station", cfg["station_lat"], cfg["station_lon"], v, end,
-                            model=cfg["ens_bench_mean_model"], max_lead=L, url=cfg.get("ens_bench_mean_url"))
+                            model=cfg["ens_bench_mean_model"], max_lead=L, url=cfg.get("ens_bench_mean_url"),
+                            start_date=cfg.get("ens_bench_mean_start_date"))
             parts.append(d.rename(columns=lambda c, n=name, s=suffix: f"{n}_{s}_{c.split('_')[-1]}"))
     return pd.concat(parts, axis=1).sort_index()
 

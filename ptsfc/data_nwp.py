@@ -22,13 +22,32 @@ import requests
 from .utils import msg
 
 
-def _get(url, params, tries=3):
-    last = None
-    for i in range(tries):
+def _retry_after(r, attempt, base=10.0, cap=120.0):
+    """Seconds to wait after HTTP 429: the Retry-After header if given, else exponential backoff."""
+    try:
+        return min(float(r.headers.get("Retry-After")), cap)
+    except (TypeError, ValueError):
+        return min(base * 2 ** attempt, cap)
+
+
+def _get(url, params, tries=3, tries_429=4):
+    """
+    GET an Open-Meteo endpoint. 400 (bad model id / variable / date) raises ValueError at once.
+    429 (rate limit, e.g. many requests in a row) is retried up to tries_429 times with a longer wait
+    (Retry-After, else 10 s, 20 s, 40 s, ...); other errors up to `tries` times.
+    """
+    last, i, n429 = None, 0, 0
+    while i < tries:
         try:
             r = requests.get(url, params=params, timeout=90)
             if r.status_code == 400:            # bad model id / variable / date: retrying does not help
                 raise ValueError(r.json().get("reason", r.text[:200]))
+            if r.status_code == 429 and n429 < tries_429:
+                wait = _retry_after(r, n429)
+                n429 += 1
+                msg("Open-Meteo rate limit (429) -> waiting %.0f s (%d/%d)", wait, n429, tries_429)
+                time.sleep(wait)
+                continue                         # does not count as one of the `tries`
             r.raise_for_status()
             js = r.json()
             if isinstance(js, dict) and js.get("error"):
@@ -38,7 +57,9 @@ def _get(url, params, tries=3):
             raise
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(2 * (i + 1))
+            i += 1
+            if i < tries:
+                time.sleep(2 * i)
     raise RuntimeError(f"Open-Meteo request failed ({last})")
 
 
@@ -49,11 +70,13 @@ def _to_frame(js):
                          for k, vals in h.items() if k != "time"}, index=idx)
 
 
-def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None, url=None):
+def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None, url=None, start_date=None):
     """
     Hourly series of one variable at one location, all lead days; cached in data/ and refreshed incrementally.
     model: Open-Meteo model id (default cfg["nwp_model"]); max_lead: last lead day (default cfg["nwp_max_lead_day"]);
-    url: API endpoint (default cfg["nwp_url"], the Previous Runs API).
+    url: API endpoint (default cfg["nwp_url"], the Previous Runs API);
+    start_date: first day to download (default cfg["nwp_start_date"]); set it where the archive of a model
+    starts later, so that no empty chunks are requested (they only cost requests and trigger rate limits).
     Returns columns x_d0..x_d<max_lead>.
     """
     model = model or cfg["nwp_model"]
@@ -63,7 +86,7 @@ def fetch_point(cfg, name, lat, lon, var, end, model=None, max_lead=None, url=No
     cache = pd.read_pickle(path) if os.path.exists(path) else None
 
     if not cfg["offline"]:
-        start = pd.Timestamp(cfg["nwp_start_date"])
+        start = pd.Timestamp(start_date or cfg["nwp_start_date"])
         if cache is not None and not set(cols) <= set(cache.columns):
             msg("NWP %s %s %s: new lead days requested -> full download", model, name, var)
             cache = None

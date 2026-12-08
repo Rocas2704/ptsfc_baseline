@@ -137,11 +137,14 @@ CFG = dict(
     ens_bench_earliest_utc=12,   # do not archive before 12 UTC on the Wednesday (06 UTC run not out yet)
     dir_ens_bench="benchmarks/ecmwf_ens",   # tracked in git (small: 12 target hours x 51 members per week)
     # Backtest approximation: ensemble mean + spread (kept longer by Open-Meteo) -> normal quantiles,
-    # row "ecmwf_ens_approx". Model id NOT verified yet: python research/check_ens_mean_archive.py.
+    # row "ecmwf_ens_approx". Verified 2026-12-08 (research/check_ens_mean_archive.py): the Previous Runs API
+    # serves ecmwf_ifs025_ensemble_mean with <var>, <var>_spread and _previous_day1..3 from 2026-03-01
+    # (spread lead days from ~2026-03-21). Fri targets use _previous_day2, Sat _previous_day3 (lead_day()).
     # If it cannot be loaded, the row and the "ens_sd" covariate are simply skipped.
     ens_bench_approx=True,
     ens_bench_mean_model="ecmwf_ifs025_ensemble_mean",
     ens_bench_mean_url=None,     # None = nwp_url (Previous Runs API: lead-day columns)
+    ens_bench_mean_start_date="2026-03-01",   # archive start; earlier chunks are empty (and cost rate limit)
 
     # ---------------------------------------------- NWP (Open-Meteo, ECMWF) --
     nwp_enabled=True,

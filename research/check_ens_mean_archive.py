@@ -11,6 +11,11 @@ Background (Open-Meteo docs, checked 2026-12-08):
   * the exact model id of the ECMWF IFS 0.25 ensemble mean and whether the Previous Runs API serves
     lead-day columns (<var>_previous_dayN) for it are NOT documented.
 
+Result 2026-12-08 (now in config.py / ptsfc/ecmwf_ens.py): Previous Runs API + ecmwf_ifs025_ensemble_mean
+serves mean and spread with _previous_day1..3 from 2026-03-01 (spread lead days from ~2026-03-21);
+ecmwf_ifs025_ensemble has 0 % there, ecmwf_ifs_ensemble_mean is invalid, the Ensemble API only goes
+~3 months back. 429 responses are retried by _get() with a longer wait; --pause spaces the probes.
+
 This script tries every (endpoint, model id) combination and reports, per variable and lead day, the
 share of hours with data and the first date. Put the working combination into config.py
 (ens_bench_mean_model, ens_bench_mean_url) - the lead-day columns are needed: past_days on the Ensemble
@@ -20,6 +25,7 @@ It also prints the member column names of one live Ensemble API call (to confirm
 import argparse
 import os
 import sys
+import time
 
 import pandas as pd
 
@@ -55,12 +61,14 @@ def main():
     p.add_argument("--start", default="2026-03-01")
     p.add_argument("--end", default=f"{pd.Timestamp.today() - pd.Timedelta(days=1):%Y-%m-%d}")
     p.add_argument("--models", nargs="*", default=MODELS)
+    p.add_argument("--pause", type=float, default=3.0, help="seconds between requests (rate limit)")
     a = p.parse_args()
 
     for ep, url in ENDPOINTS.items():
         for m in a.models:
             for _, var in VARS:
                 print(f"[{ep}] {m} {var}\n      {probe(url, m, var, a.start, a.end)}")
+                time.sleep(a.pause)   # Open-Meteo rate limit: many requests in a row -> 429
 
     print("\nLive Ensemble API call (member column names):")
     try:
