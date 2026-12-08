@@ -18,6 +18,23 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Evaluation rule for energy experiments (fixed 2026-12-08, before re-scoring anything)
+
+* **Why:** the course schedule (kick-off slides) has submissions until 2027-02-10, a Christmas break
+  2026-12-23 … 2027-01-06 and no submission whose Fri/Sat targets are holidays. All remaining live
+  targets are ordinary winter days (Dec–Feb). The diagnostic of 2026-12-07 showed that holiday
+  targets dominate the backtest QS of demand and the apparent lower-tail problem – they are noise for
+  decisions about days we actually forecast.
+* **Primary evaluation set (energy):** target days that are not holidays (`is_special_day`) and not in
+  23.12.–06.01. Cases whose *lag* day is a holiday stay in (that can happen live).
+* **Acceptance (per target):** on the primary set as before – gain > 0 with 95 % CI lower bound > 0
+  (4-week block bootstrap), 95 % coverage not worse by > 3 pp, gain positive in both halves – **plus**
+  winter (target month Dec, Jan, Feb, primary set) not significantly worse (winter CI upper bound > 0).
+* **Applies retroactively to every energy experiment, including the accepted v6**, by re-scoring the
+  stored `cases.csv` (`research/rescore_energy.py`, no refit). A decision that flips counts as weak
+  evidence (one more look at the same weeks); a flip to "accepted" needs review like any change, and
+  a failing v6 has to be reported and discussed just the same. Weather experiments are unaffected.
+
 ## Experiment: multi-model weather regressors for the energy model (branch `07.12-Daniel-New-Model-Ideas`)
 
 *Pre-registered 2026-12-07, before any result was computed (the downloads were still running).*
