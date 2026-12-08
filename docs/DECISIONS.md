@@ -28,7 +28,7 @@ Out-of-sample result of this week (filled in later): skill per target
   the plain mean of 5 onshore points; about 40 % of the installed capacity (North and Baltic Sea, NW, RP, SL, HE,
   BY, BW) is in regions without a point, while Rostock has 20 % of the weight for about 5 % of the capacity.
 * **Hypothesis:** a wind power proxy that follows the location of the turbines lowers the res_demand QS.
-* **Only change:** `cfg["energy_wind_regions_on"] = True`: 24 points in 11 regions, power curve per point, equal
+* **Only change:** `cfg["energy_wind_regions_on"] = True`: 26 points in 11 regions, power curve per point, equal
   weights within a region, regions weighted by installed capacity (2026-06-30: 69.95 GW onshore, 10.82 GW
   offshore). Still one regressor `wind_power`, no extra parameter. demand does not use wind and is unchanged.
   Points and weights were fixed from the capacity statistics, not tuned on scores.
@@ -44,6 +44,17 @@ Out-of-sample result of this week (filled in later): skill per target
   offshore; curtailment is ignored; the motivation comes from the same 52 weeks, which were already used
   for several energy experiments.
   If it fails, points and weights are not re-tuned on these weeks.
+* **Result (2026-12-08, code and points of commit `651606a`, 52 origins, 312 cases):**
+  QS 3.222 → 2.806, gain 0.415 (−12.9 %), 95 % CI [0.192, 0.695], candidate better on 75 % of the Wednesdays.
+  First half +0.350 [0.175, 0.529], second half +0.481 [0.108, 0.971].
+  Coverage 95 %: 89.1 → 91.7 % (+2.6 pp), 50 %: 48.4 → 48.4 %.
+  Diagnostics: lower QS at every horizon (−9 to −21 %; CI includes 0 at h36 and h40) and in every wind tercile
+  (low −12 %, medium −19 %, high −13 %); without holidays 2.960 → 2.550 (−13.9 %). Mean training R² 0.839 → 0.881
+  with the same training rows (89 on average). The bias is unchanged (−0.47 → −0.48 GW).
+  High wind stays the weak spot: QS 3.27, 50 % coverage 34 % (reference 39 %), 95 % coverage 89 %.
+* **Decision: all three criteria met → proposed for `main` (needs review, CONTRIBUTING.md).** The switch stays off
+  until then. Correction: the pre-registered text said 24 points; the config of that commit has 26 (text fixed, points unchanged).
+  Possible follow-up (own experiment): interval width depending on the wind forecast.
 
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 
