@@ -34,6 +34,23 @@ Out-of-sample result of this week (filled in later): skill per target
   stored `cases.csv` (`research/rescore_energy.py`, no refit). A decision that flips counts as weak
   evidence (one more look at the same weeks); a flip to "accepted" needs review like any change, and
   a failing v6 has to be reported and discussed just the same. Weather experiments are unaffected.
+* **Re-scoring result (2026-12-08, `python research/rescore_energy.py`,
+  `runs/experiments/rescore_2026-12-08.csv`): no decision changes.**
+
+  | experiment | target | gain primary set | 95 % CI (QS units) | winter gain | decision |
+  |---|---|---|---|---|---|
+  | delta vs v5 | res_demand / demand | −9.8 % / −17.3 % | [−0.64, 0.03] / [−0.26, −0.07] | −20 % / −28 % | reject / reject |
+  | **solar_trend (v6) vs v5** | **res_demand** | **+6.5 %** | **[0.068, 0.345]** | +1.7 % (CI ∋ 0) | **accept (v6 holds)** |
+  | solar_trend vs v5 | demand | −2.0 % | [−0.06, 0.02] | −0.5 % | reject |
+  | QR vs v5 | res_demand | −4.8 % | [−0.24, −0.08] | −8 % | reject |
+  | hetero vs v6 | res_demand / demand | +0.4 % / −2.8 % | [−0.04, 0.07] / [−0.06, −0.00] | +0.6 % / −8.6 % | reject / reject |
+  | aci vs v6 | res_demand / demand | −0.9 % / −0.7 % | CI ∋ 0 | +0.9 % / +1.2 % | reject / reject |
+  | hetero+aci vs v6 | res_demand / demand | −0.1 % / −4.0 % | CI ∋ 0 / < 0 | −0.7 % / −7 % | reject / reject |
+  | multimodel vs v6 | res_demand / demand | +0.8 % / +1.6 % | [−0.17, 0.26] / [−0.007, 0.033] | +0.9 % / +2.1 % | reject / reject |
+
+  Without holidays the v6 gain for res_demand is slightly larger (+6.5 % vs +5.9 %), both halves
+  positive, coverage −0.7 pp; in winter it neither helps nor hurts significantly (solar is small
+  then). The closest miss stays multimodel for demand (CI lower bound −0.007).
 
 ## Experiment: multi-model weather regressors for the energy model (branch `07.12-Daniel-New-Model-Ideas`)
 
