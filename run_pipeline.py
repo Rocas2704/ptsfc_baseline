@@ -90,6 +90,7 @@ def parse_args(argv=None):
     p.add_argument("--allow-dirty", action="store_true", help="with --final: allow uncommitted code changes (recorded)")
     p.add_argument("--offline", action="store_true", help="use only the cached data in data/")
     p.add_argument("--ens-sd", action="store_true", help="experiment: add row ens_sd (ECMWF-ENS spread in the variance); not submitted")
+    p.add_argument("--ens-w", action="store_true", help="experiment: rows ens_w_* (weighted training rows); not submitted")
     p.add_argument("--no-backtest", action="store_true", help="skip the backtest (faster)")
     p.add_argument("--no-plots", action="store_true", help="skip the plots")
     p.add_argument("--backtest-weeks", type=int, help="override cfg['backtest_weeks']")
@@ -108,6 +109,9 @@ def main(argv=None, cfg=CFG):
     if args.ens_sd:
         cfg["ens_compare_sd"] = dict(cfg["ens_compare_sd"], vars=["temperature", "wind"])
         msg("EXPERIMENT --ens-sd ON: extra row ens_sd (not submitted)")
+    if args.ens_w:
+        cfg["ens_compare_w"] = dict(cfg["ens_compare_w"], vars=["temperature", "wind"])
+        msg("EXPERIMENT --ens-w ON: extra rows ens_w_hl / ens_w_s2 / ens_w_s05 (not submitted)")
     if args.no_backtest:
         cfg["run_backtest"] = False
     if args.no_plots:

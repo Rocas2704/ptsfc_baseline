@@ -69,7 +69,7 @@ ENH_VARIANTS = ("lag2", "full_lag2", "fourier", "fourier_lag1")
 # weather_method -> models tried in order; the first one that works is submitted as "model"
 WEATHER_ORDER = {"ensemble": ("ensemble", "mos", "enhanced", "lagreg"),   # MOS >> enhanced in the backtest
                  "enhanced": ("enhanced", "mos", "lagreg"), "mos": ("mos", "lagreg"), "lagreg": ("lagreg",)}
-WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg", "ecmwf_ens_approx", "ens_sd", "ens_sd0")   # extra rows for comparison
+WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg", "ecmwf_ens_approx", "ens_sd", "ens_sd0", "ens_w_hl", "ens_w_s2", "ens_w_s05")   # extra rows for comparison
 
 
 def lead_day(fd, day, cfg):
@@ -284,6 +284,10 @@ def forecast_weather(W, var, fd, horizon, cfg, S=None, live=False, coefs=None, E
             cv.setdefault(var, dict(mean=[], var=[]))["var"] = cv[var].get("var", []) + ["ens_sd"]
             cand["ens_sd0"] = forecast_ensemble(W, E, var, fd, T, t0, c0, live)
             cand["ens_sd"] = forecast_ensemble(W, E, var, fd, T, t0, dict(c0, ens_covariates=cv), live)
+        wv = cfg.get("ens_compare_w") or {}                            # EXPERIMENT (off): weighted training rows
+        if var in wv.get("vars", ()):
+            for name, over in wv["variants"].items():
+                cand[name] = forecast_ensemble(W, E, var, fd, T, t0, dict(cfg, **over), live)
         if cfg.get("ens_bench_approx"):                                # course benchmark, approximated
             cand["ecmwf_ens_approx"] = approx_forecast(E.get(BENCH_KEY), var, lead_day(fd, T.tz_localize(None), cfg),
                                                        T, live)

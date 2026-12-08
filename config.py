@@ -120,6 +120,13 @@ CFG = dict(
         wind=dict(mean=["wdir_u", "wdir_v"], var=[]),   # EXPERIMENT: ECMWF wind direction (unit vector)
     ),
     ens_cov_ridge=0.3,
+    # EXPERIMENT, OFF (vars=[]): weighted CRPS fit. Rows "ens_w_*" vs "model"; switch on with --ens-w.
+    #   halflife: weight 0.5**(age/halflife) (days); season: factor for rows OUTSIDE the recent window (earlier years)
+    ens_compare_w=dict(vars=[], variants={
+        "ens_w_hl": dict(ens_window_days=90, ens_weight_halflife=30),    # longer window, recent days count more
+        "ens_w_s2": dict(ens_weight_season=2.0),                         # earlier years (same season) count double
+        "ens_w_s05": dict(ens_weight_season=0.5),                        # earlier years count half
+    }),
     # EXPERIMENT, OFF (vars=[]): extra row "ens_sd" = submitted EMOS + log ECMWF-ENS spread in the variance.
     # Switch on for a run with: python run_pipeline.py --ens-sd (never changes "model").
     # ens_sd0 = same EMOS without the spread, both with a 90-day window (the spread archive starts 2026-03).
@@ -173,6 +180,8 @@ CFG = dict(
         ("wind", "mos", "model"),
         ("wind", "ens_eq", "model"),
         ("wind", "ens_v3", "model"),              # EXPERIMENT: wind direction vs. current wind EMOS
+        ("temperature", "model", "ens_w_hl"), ("temperature", "model", "ens_w_s2"), ("temperature", "model", "ens_w_s05"),
+        ("wind", "model", "ens_w_hl"), ("wind", "model", "ens_w_s2"), ("wind", "model", "ens_w_s05"),   # EXPERIMENT (--ens-w)
         ("temperature", "ens_sd0", "ens_sd"),     # EXPERIMENT (only with --ens-sd): spread in the variance
         ("wind", "ens_sd0", "ens_sd"),
         ("temperature", "ecmwf_ens_approx", "model"),   # vs. course benchmark (approximation, mean + spread)
