@@ -23,3 +23,4 @@ __pycache__/
 # Tracked on purpose:
 #   submissions/<date>/   the uploaded file + manifest of every week (written by run_pipeline.py --final)
 #   evaluation/           out-of-sample scores of our submissions (evaluate_submissions.py)
+#   benchmarks/ecmwf_ens/ course weather benchmark (raw ECMWF-ENS members), archived every Wednesday

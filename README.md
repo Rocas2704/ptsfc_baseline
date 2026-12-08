@@ -17,6 +17,7 @@ pip install -r requirements.txt                       # pinned versions: identic
 
 python run_pipeline.py                 # preview for the next Wednesday -> runs/<date>/<time>_<you>/
 python run_pipeline.py --final         # Wednesday: the run that is uploaded -> also submissions/<date>/
+python archive_ecmwf_ens.py            # Wednesday afternoon: archive the course weather benchmark (ECMWF-ENS)
 python evaluate_submissions.py         # score all past submissions against the observations
 python -m unittest discover -s tests -t . -v
 ```
@@ -31,18 +32,21 @@ config.py                 THE model specification (changed only by reviewed PRs)
 run_pipeline.py           weekly pipeline: data -> forecast -> check -> backtest -> plots -> manifest
 evaluate_submissions.py   out-of-sample scores of what we actually submitted
 check_submission.py / .R  course format check (Python port + original R script)
+archive_ecmwf_ens.py      Wednesday: store the 51 raw ECMWF-ENS members = the course weather benchmark
 
 ptsfc/                    operational package
   models.py               energy: OLS on lags + ECMWF regressors; weather: multi-model EMOS (+ fallbacks)
   ensemble.py             multi-model EMOS (weights, bias, spread from model disagreement, covariates)
   backtest.py             same code re-run on past origins + paired block-bootstrap comparisons
-  evaluation.py           scoring of the submitted files (references: benchmark / climatology)
+  evaluation.py           scoring of the submitted files (reference = course benchmark; + climatology for weather)
+  ecmwf_ens.py            course weather benchmark: archive of the raw ECMWF-ENS, quantiles, backtest approximation
   manifest.py             run folders, manifest.json, protection of final submissions
   data_energy.py, data_weather.py, data_nwp.py    SMARD / DWD / Open-Meteo download + cache
   plots.py, utils.py
 
 submissions/<date>/       the uploaded CSV + manifest.json + backtest scores   (in git)
 evaluation/               scores_long.csv + summary.md of our submissions      (in git)
+benchmarks/ecmwf_ens/     raw ECMWF-ENS members per Wednesday (course weather benchmark)   (in git)
 runs/<date>/<run>/        every run, preview or final, never overwritten       (local only)
 data/                     download cache; hashes are recorded in each manifest (local only)
 

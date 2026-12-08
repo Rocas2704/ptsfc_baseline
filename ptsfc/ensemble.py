@@ -36,6 +36,10 @@ v4 covariates (cfg["ens_covariates"][var] = dict(mean=[...], var=[...]), standar
     wdir_u, wdir_v  unit-vector components of the ECMWF 10 m wind direction (needs "wdir" in
                 ens_cov_download): wdir_u = -sin(dir) > 0 for westerly, wdir_v = -cos(dir) > 0 for
                 southerly flow. Direction is circular, so the angle itself cannot enter linearly. [download]
+    ens_sd      log spread (sd of the 51 members) of the ECMWF ensemble for T, lead k. Wind on the
+                square-root scale (delta method: sd / (2 sqrt(mean))). Meant for the variance:
+                sigma^2 = exp(c + delta * log sd) + ... ~ sd^delta, i.e. flow-dependent uncertainty from a
+                real probabilistic system, not only from the disagreement of deterministic runs. [download]
 A covariate that is missing for T is dropped for that forecast (the model still runs without it).
 
 Parameters are estimated by minimising the mean CRPS (closed form for the normal, analytic
@@ -63,6 +67,7 @@ SQRT_PI = np.sqrt(np.pi)
 DERIVED_COV = {"wdir_u": ("wdir", lambda d: -np.sin(np.deg2rad(d))),
                "wdir_v": ("wdir", lambda d: -np.cos(np.deg2rad(d)))}
 COV_KEY = "_cov"                                   # E[COV_KEY]: downloaded ECMWF station covariates
+BENCH_KEY = "_ensbench"                            # E[BENCH_KEY]: ECMWF-ENS mean/spread (ptsfc/ecmwf_ens.py)
 
 
 # ===================================================================== DATA ==
@@ -125,6 +130,15 @@ def load_station_ensemble(cfg, end):
     if parts:
         E[COV_KEY] = pd.concat(parts, axis=1).sort_index()
         msg("Ensemble covariates downloaded: %s", sorted({c.rsplit("_d", 1)[0] for c in E[COV_KEY].columns}))
+
+    # ECMWF-ENS mean/spread: backtest approximation of the course benchmark + covariate "ens_sd"
+    if cfg.get("ens_bench_approx") or "ens_sd" in used:
+        from .ecmwf_ens import load_ens_mean_spread
+        try:
+            E[BENCH_KEY] = load_ens_mean_spread(cfg, end)
+            msg("ECMWF-ENS mean/spread loaded: %s to %s", E[BENCH_KEY].index.min(), E[BENCH_KEY].index.max())
+        except Exception as e:  # noqa: BLE001
+            msg("WARNING: ECMWF-ENS mean/spread unavailable (%s) -> row ecmwf_ens_approx and covariate ens_sd skipped", e)
     return E
 
 
@@ -195,6 +209,8 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
         return _mm_mean(E, "temperature", k, times, live)
     if name == "wind_fc":
         return _mm_mean(E, "wind", k, times, live)
+    if name == "ens_sd":
+        return ens_log_sd(E.get(BENCH_KEY), var, k, times, cfg, live)
     C = E.get(COV_KEY)
     src, fn = DERIVED_COV.get(name, (name, None))
     col = f"{src}_d{k}"
@@ -204,6 +220,25 @@ def covariate(name, W, E, var, k, times, lag, cfg, f, live=False):
     if live and np.isnan(v).any() and f"{src}_d0" in C:
         v = np.where(np.isnan(v), C[f"{src}_d0"].reindex(times).to_numpy(float), v)
     return fn(v) if fn is not None else v
+
+
+def ens_log_sd(A, var, k, times, cfg, live=False):
+    """log of the ECMWF-ENS spread at `times` (lead k); wind on the square-root scale if wind_sqrt."""
+    times = pd.DatetimeIndex(times)
+    if A is None or f"{var}_sd_d{k}" not in A:
+        return np.full(len(times), np.nan)
+
+    def col(c):
+        v = A[f"{var}_{c}_d{k}"].reindex(times).to_numpy(float) if f"{var}_{c}_d{k}" in A else np.full(len(times), np.nan)
+        if live and np.isnan(v).any() and f"{var}_{c}_d0" in A:
+            v = np.where(np.isnan(v), A[f"{var}_{c}_d0"].reindex(times).to_numpy(float), v)
+        return v
+
+    sd = col("sd")
+    if var == "wind" and cfg.get("wind_sqrt"):
+        sd = sd / (2 * np.sqrt(np.clip(col("mean"), 0.25, None)))   # delta method: sd of sqrt(X)
+    with np.errstate(all="ignore"):
+        return np.log(np.clip(sd, 1e-3, None))
 
 
 # ===================================================================== EMOS ==
@@ -222,7 +257,7 @@ def _unpack(p, M, equal, pm, pv):
     return a, b, th, g, c, dl, d
 
 
-def _loss_grad(p, X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal):
+def _loss_grad(p, X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal, wt):
     n, M = X.shape
     pm, pv = Zm.shape[1], Zv.shape[1]
     a, b, th, g, c, dl, d = _unpack(p, M, equal, pm, pv)
@@ -234,10 +269,10 @@ def _loss_grad(p, X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal):
     u = (y - mu) / sig
     Phi, phi = ndtr(u), np.exp(-0.5 * u * u) / np.sqrt(2 * np.pi)
     crps = sig * (u * (2 * Phi - 1) + 2 * phi - 1 / SQRT_PI)
-    loss = crps.mean() / sy + ridge * np.sum(th ** 2) / M + cov_ridge * (np.sum((g / sy) ** 2) + np.sum(dl ** 2))
+    loss = (wt * crps).mean() / sy + ridge * np.sum(th ** 2) / M + cov_ridge * (np.sum((g / sy) ** 2) + np.sum(dl ** 2))
 
-    dmu = (1 - 2 * Phi) / (n * sy)                       # d loss / d mu_i
-    dsig = (2 * phi - 1 / SQRT_PI) / (n * sy)            # d loss / d sigma_i
+    dmu = wt * (1 - 2 * Phi) / (n * sy)                       # d loss / d mu_i
+    dsig = wt * (2 * phi - 1 / SQRT_PI) / (n * sy)            # d loss / d sigma_i
     grad = [dmu.sum(), dmu @ fbar]
     if not equal:
         grad += list(b * w * ((dmu[:, None] * (X - fbar[:, None])).sum(axis=0)) + 2 * ridge * th / M)
@@ -249,7 +284,7 @@ def _loss_grad(p, X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal):
     return loss, np.array(grad)
 
 
-def emos_fit(X, y, ridge=0.05, equal=False, z=None, zv=None, cov_ridge=0.05):
+def emos_fit(X, y, ridge=0.05, equal=False, z=None, zv=None, cov_ridge=0.05, w=None):
     """
     Fit the EMOS model (see module docstring) by minimising the mean CRPS.
     X: n x M member forecasts, y: observations, z: n x pm mean covariates, zv: n x pv variance covariates
@@ -257,6 +292,7 @@ def emos_fit(X, y, ridge=0.05, equal=False, z=None, zv=None, cov_ridge=0.05):
     in-sample mu / sigma.
     """
     n, M = X.shape
+    wt = np.ones(n) if w is None else np.asarray(w, float) * n / np.sum(w)   # training weights, mean 1
     S2 = X.var(axis=1, ddof=1) if M > 1 else np.zeros(n)
     sy = max(np.std(y), 1e-6)
     Zm = np.empty((n, 0)) if z is None else np.asarray(z, float).reshape(n, -1)
@@ -277,7 +313,7 @@ def emos_fit(X, y, ridge=0.05, equal=False, z=None, zv=None, cov_ridge=0.05):
     p0 = np.clip(p0, [lo if lo is not None else -np.inf for lo, _ in bounds],
                  [hi if hi is not None else np.inf for _, hi in bounds])
 
-    res = minimize(_loss_grad, p0, args=(X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal), jac=True,
+    res = minimize(_loss_grad, p0, args=(X, y, Zm, Zv, S2, sy, ridge, cov_ridge, equal, wt), jac=True,
                    method="L-BFGS-B", bounds=bounds, options=dict(maxiter=500))
     a, b, th, g, c, dl, d = _unpack(res.x, M, equal, pm, pv)
     w = _softmax(th)
@@ -399,7 +435,12 @@ def forecast_ensemble(W, E, var, fd, T, t0, cfg, live=False, coefs=None, horizon
     zv_new = np.array([Z[n][1] for n in zv_names]) if zv_names else None
 
     Xu = f(X[rows][:, use])
-    fit = emos_fit(Xu, y[rows], cfg["ens_ridge"], equal, zm, zv, cfg.get("ens_cov_ridge", 0.05))
+    wts = None                                           # EXPERIMENT (off): training weights by age / season
+    hl, sw = cfg.get("ens_weight_halflife"), cfg.get("ens_weight_season", 1.0)
+    if hl or sw != 1.0:
+        age = ((t0 - Td) / DAY)[rows]
+        wts = (0.5 ** (age / hl) if hl else np.ones(len(age))) * np.where(age <= per_var(cfg, "ens_window_days", var), 1.0, sw)
+    fit = emos_fit(Xu, y[rows], cfg["ens_ridge"], equal, zm, zv, cfg.get("ens_cov_ridge", 0.05), w=wts)
     mu, sig, spread_ens = emos_predict(fit, f(x_new[use]), zm_new, zv_new)
     q = emos_quantiles(fit, mu, sig, y[rows], cfg["ens_dist"], cfg["weather_spread"][var])
     q = np.clip(q, 0, None) ** 2 if sqrt else q

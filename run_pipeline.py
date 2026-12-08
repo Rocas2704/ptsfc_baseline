@@ -89,6 +89,8 @@ def parse_args(argv=None):
     p.add_argument("--force", action="store_true", help="with --final: replace an existing final submission (old one kept)")
     p.add_argument("--allow-dirty", action="store_true", help="with --final: allow uncommitted code changes (recorded)")
     p.add_argument("--offline", action="store_true", help="use only the cached data in data/")
+    p.add_argument("--ens-sd", action="store_true", help="experiment: add row ens_sd (ECMWF-ENS spread in the variance); not submitted")
+    p.add_argument("--ens-w", action="store_true", help="experiment: rows ens_w_* (weighted training rows); not submitted")
     p.add_argument("--no-backtest", action="store_true", help="skip the backtest (faster)")
     p.add_argument("--no-plots", action="store_true", help="skip the plots")
     p.add_argument("--backtest-weeks", type=int, help="override cfg['backtest_weeks']")
@@ -104,6 +106,12 @@ def main(argv=None, cfg=CFG):
         cfg["forecast_date"] = args.date
     if args.offline:
         cfg["offline"] = True
+    if args.ens_sd:
+        cfg["ens_compare_sd"] = dict(cfg["ens_compare_sd"], vars=["temperature", "wind"])
+        msg("EXPERIMENT --ens-sd ON: extra row ens_sd (not submitted)")
+    if args.ens_w:
+        cfg["ens_compare_w"] = dict(cfg["ens_compare_w"], vars=["temperature", "wind"])
+        msg("EXPERIMENT --ens-w ON: extra rows ens_w_hl / ens_w_s2 / ens_w_s05 (not submitted)")
     if args.no_backtest:
         cfg["run_backtest"] = False
     if args.no_plots:
@@ -203,11 +211,17 @@ def main(argv=None, cfg=CFG):
 
     # 4) Final: copy the auditable record into submissions/<date>/ (tracked in git)
     if args.final:
+        # course weather benchmark (raw ECMWF-ENS): only downloadable on the Wednesday itself
+        from ptsfc.ecmwf_ens import archive_members
+        bench = archive_members(cfg, fd)
+        if bench is None:
+            msg("WARNING: ECMWF-ENS benchmark NOT archived -> run `python archive_ecmwf_ens.py` this afternoon.")
         target = mf.guard_final(cfg["dir_archive"], fd, sub_name, force=args.force)
         for name in (sub_name, "manifest.json", "all_models.csv", "coefficients.csv", "backtest_scores.csv", "comparisons.csv"):
             if os.path.exists(out(name)):
                 shutil.copy(out(name), os.path.join(target, name))
-        msg("FINAL submission recorded in %s -> upload %s and commit that folder.", target, os.path.join(target, sub_name))
+        msg("FINAL submission recorded in %s -> upload %s and commit that folder%s.", target,
+            os.path.join(target, sub_name), f" and {bench}" if bench else "")
     msg("Energy: %s | Weather submitted: %s", info["energy_model_used"],
         ", ".join(f"{v} = {m}" for v, m in info["weather_model_used"].items()))
     msg("Done (%s run). Files in %s", mode, run_dir)

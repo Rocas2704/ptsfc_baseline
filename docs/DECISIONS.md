@@ -18,6 +18,61 @@ Out-of-sample result of this week (filled in later): skill per target
 
 ---
 
+## Course weather benchmark: raw ECMWF-ENS (branch `rodrigo`, 2026-12-08, Rodrigo)
+
+*Prompted by the course report of 2026-12-02 (5 weeks): we rank 10.0 (temperature) and 10.7 (wind) of 16,
+skill against the course benchmark −39 % and −45 %, while `evaluation/summary.md` showed temperature
++0.48 – because it compared against our own seasonal climatology, not against the course benchmark.*
+
+* **The course benchmark (Intro_PTSFC, "Weather: Forecast data"):** ECMWF IFS 0.25° **ensemble**, 51 members,
+  Open-Meteo Ensemble API, downloaded on **Wednesday afternoon** (latest run, usually Wed 06 UTC), quantiles
+  with R `quantile()` (type 7), no correction. Energy: last 20 same-weekday/hour values (unchanged, already ours).
+* **Data availability (Open-Meteo docs, 2026-12-08):** individual ensemble members are kept only ~3 days and the
+  Ensemble API always serves the latest run → the exact benchmark can only be **archived going forward, on the
+  Wednesday**. Ensemble **mean + spread** are kept longer (most models since ~March 2026) → usable as an
+  approximation in the backtest, if the Previous Runs API serves lead-day columns for them (not documented;
+  check with `python research/check_ens_mean_archive.py`, needs network).
+* **Implemented (no change to the submitted forecast – the 2026-12-02 file is byte-identical to `main`, offline run):**
+  1. `ptsfc/ecmwf_ens.py` + `archive_ecmwf_ens.py`: stores the 51 members, the type-7 quantiles, mean and sd for the
+     12 weather targets in `benchmarks/ecmwf_ens/<date>.csv` (+ `.json`: request, download time). `--final` calls it
+     automatically, but not before 12 UTC (the 06 UTC run is not out); an existing archive is never overwritten
+     (a later download is a later run). New Wednesday step in CONTRIBUTING.md.
+  2. `evaluate_submissions.py`: `skill` is now against the **course** benchmark (weather: the archive), paired rows
+     only; `n_ref` shows how many rows had it; `skill_clim` keeps the climatology comparison. Weeks before the
+     archive (2026-11-04 … 2026-12-02) have **no** weather skill any more – use the course report for those.
+  3. Backtest row `ecmwf_ens_approx` = normal quantiles from ECMWF-ENS mean + spread at the same lead day
+     (`ens_bench_approx`; model id `ens_bench_mean_model` still to be verified). Comparisons
+     `("temperature"|"wind", "ecmwf_ens_approx", "model")` added. If the data cannot be loaded the row is skipped.
+     **Caveat:** normal approximation, not the 51-member quantiles; the course's run time (06 UTC) and ours
+     (Previous Runs lead day) can differ by a few hours.
+  4. Covariate `ens_sd` (log ECMWF-ENS spread; wind on the √ scale by the delta method) for the EMOS
+     (`ens_covariates[var]["var"]`). **Off** – see the pre-registered experiment below.
+* **Time alignment checked (suspected after −203 % at 36 h): correct.** Our weather target times are Thursday
+  00 UTC + horizon = Fri 12/16/20 UTC and Sat 12/16/20 UTC, identical to the course report
+  (`all_models.csv` of 2026-12-02 and `tests/test_course_benchmark.py`); DWD observations and Open-Meteo
+  (`timezone=GMT`) are UTC; lead days Fri = 2, Sat = 3. The 36 h loss comes mostly from the first two weeks:
+  our temperature QS at 36 h (mean over the 5 quantiles) was 0.72 and 0.85 in weeks 1–2 (lag models, 95 %
+  intervals ~15 °C wide) and 0.44 / 0.46 in weeks 3–4 (EMOS). Whether the EMOS beats the raw ENS can only be
+  answered with the archive (from 2026-12-09) and, approximately, with `ecmwf_ens_approx`.
+
+## Experiment: ECMWF-ENS spread in the variance of the weather EMOS (pre-registered 2026-12-08, not run yet)
+
+* **Hypothesis:** the spread of a real probabilistic system (51 ECMWF members) carries flow-dependent
+  uncertainty that the disagreement of our deterministic centres (S²) misses. Adding `ens_sd` to the
+  variance, σ² = exp(c + δ·log sd) + exp(d)·S², lowers the quantile score of temperature and wind.
+* **Only change:** `ens_covariates[var]["var"] = ["ens_sd"]` for the target being tested (temperature and wind
+  tested separately); everything else as in `main`.
+* **Reference:** the current EMOS (`model` row of `main`), same cases.
+* **Design and acceptance rule:** as for the wind-direction experiment (daily origins, all horizons, scores averaged
+  per origin, 28-day block bootstrap; gain > 0 with CI lower bound > 0, 95 % coverage not worse by > 3 pp, gain
+  positive in both halves of the tested period).
+* **Prerequisite:** `research/check_ens_mean_archive.py` finds mean + spread **with lead-day columns**. If only
+  short-lead (`past_days`) values exist, the experiment is not run (they would leak information).
+* **Known risks (stated in advance):** the spread archive starts ~March 2026, so fewer than 52 weeks are testable
+  (the test period is whatever the archive covers, stated in the result). The EMOS training rows from the same
+  season in 2024/25 have no spread; a covariate with < 80 % coverage in the training rows is dropped by
+  `forecast_ensemble` – if that happens for most origins the result is "not testable", not a tuning target.
+
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 
 *Pre-registered 2026-12-01, before any result was computed. Follow-up declared in the experiment below.*

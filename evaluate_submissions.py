@@ -8,7 +8,9 @@ Writes (tracked in git, so the whole team sees the same record):
     evaluation/scores_long.csv     one row per submitted target x horizon (obs, QS, reference QS, coverage)
     evaluation/summary.md          per week x target and overall: QS, skill vs. reference, coverage
 
-skill = 1 - QS / QS_reference (> 0: better than the course benchmark / climatology).
+skill = 1 - QS / QS_reference (> 0: better than the COURSE benchmark): energy = last 20 same-slot values,
+weather = raw ECMWF-ENS (51 members) archived on the Wednesday in benchmarks/ecmwf_ens/ (archive_ecmwf_ens.py).
+Weeks without that archive get no weather skill; skill_clim (vs. seasonal climatology) is shown as well.
 This is the honest out-of-sample record; the backtest is not (models were selected on it).
 Observations can still be revised by SMARD/DWD for a few days; re-run after a week to be safe.
 """
@@ -52,19 +54,27 @@ def main(argv=None):
     by_week = summarise_scores(D, ("file", "target"))
     # QS has different units per target, so the per-file figure is the MEAN SKILL over the targets
     by_file = (by_week.groupby("file", sort=False)
-               .agg(targets_scored=("skill", "count"), mean_skill=("skill", "mean"), cov50=("cov50", "mean"),
+               .agg(targets_scored=("skill", "count"), mean_skill=("skill", "mean"),
+                    mean_skill_clim_weather=("skill_clim", "mean"), cov50=("cov50", "mean"),
                     cov95=("cov95", "mean"), pending=("pending", "sum")).round(3).reset_index())
+    # mean skill only when all four targets have the course reference (else it silently becomes "energy only")
+    by_file.loc[by_file.targets_scored < len(by_week.target.unique()), "mean_skill"] = float("nan")
     overall = summarise_scores(D.assign(all="all files"), ("all", "target"))
     print("\n==== Per submission and target ====\n" + by_week.to_string(index=False))
     print("\n==== Per submission (all targets) ====\n" + by_file.to_string(index=False))
     md = ["# Out-of-sample scores of our submissions", "",
           f"Generated {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC by `python evaluate_submissions.py`. "
           "QS = mean quantile score over the 5 quantiles (course definition, factor 2). "
-          "skill = 1 - QS/QS_ref; reference = course benchmark (energy) / seasonal climatology (weather). "
+          "skill = 1 - QS/QS_ref against the **course benchmark** (energy: last 20 same-slot values; weather: raw "
+          "ECMWF-ENS, 51 members, archived on the Wednesday in `benchmarks/ecmwf_ens/`), paired rows only. "
+          "`n_ref` = rows with that reference: weeks before the archive existed have no weather skill. "
+          "`skill_clim` = weather skill against the seasonal climatology (our old, much weaker reference). "
           "`pending` = rows without an observation yet.", "",
           "Several files for the same date mean the uploaded version is not documented; see that folder's README.", "",
           "## Per submission and target", "", to_markdown(by_week), "",
-          "## Per submission (mean skill over targets; QS units differ per target)", "", to_markdown(by_file), "",
+          "## Per submission (mean skill over targets; QS units differ per target)", "",
+          "`mean_skill` is empty unless every target has the course reference (weather: ECMWF-ENS archive).", "",
+          to_markdown(by_file), "",
           "## All submissions pooled, per target", "", to_markdown(overall), ""]
     with open(os.path.join(args.out, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md))
