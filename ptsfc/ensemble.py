@@ -357,8 +357,11 @@ def train_times(T, t0, cfg, var=None):
     Td = T - pd.to_timedelta(np.arange(1, max(n, 2)) * 24, unit="h")
     Td = Td[Td <= t0]
     dist = np.abs(Td.dayofyear - T.dayofyear)
-    return Td[(Td > t0 - per_var(cfg, "ens_window_days", var) * DAY)
-              | (np.minimum(dist, 365 - dist) <= per_var(cfg, "ens_season_days", var))]
+    keep = (Td > t0 - per_var(cfg, "ens_window_days", var) * DAY) \
+        | (np.minimum(dist, 365 - dist) <= per_var(cfg, "ens_season_days", var))
+    if cfg.get("ens_season_only"):                      # EXPERIMENT (off): only earlier years, no recent days
+        keep &= Td <= t0 - 300 * DAY
+    return Td[keep]
 
 
 def _drop_for_rows(X, oky, use, srcs, cfg):

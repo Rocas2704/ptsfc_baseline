@@ -69,7 +69,7 @@ ENH_VARIANTS = ("lag2", "full_lag2", "fourier", "fourier_lag1")
 # weather_method -> models tried in order; the first one that works is submitted as "model"
 WEATHER_ORDER = {"ensemble": ("ensemble", "mos", "enhanced", "lagreg"),   # MOS >> enhanced in the backtest
                  "enhanced": ("enhanced", "mos", "lagreg"), "mos": ("mos", "lagreg"), "lagreg": ("lagreg",)}
-WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg", "ecmwf_ens_approx", "ens_sd", "ens_sd0", "ens_w_hl", "ens_w_s2", "ens_w_s05")   # extra rows for comparison
+WEATHER_EXTRA = ("ensemble", "ens_eq", "ens_v3", "enhanced", "mos", "lagreg", "ecmwf_ens_approx", "ens_sd", "ens_sd0", "ens_w_hl", "ens_w_s2", "ens_w_s05", "ens_so30", "ens_so45", "ens_so60")   # extra rows for comparison
 
 
 def lead_day(fd, day, cfg):

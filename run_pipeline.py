@@ -111,7 +111,7 @@ def main(argv=None, cfg=CFG):
         msg("EXPERIMENT --ens-sd ON: extra row ens_sd (not submitted)")
     if args.ens_w:
         cfg["ens_compare_w"] = dict(cfg["ens_compare_w"], vars=["temperature", "wind"])
-        msg("EXPERIMENT --ens-w ON: extra rows ens_w_hl / ens_w_s2 / ens_w_s05 (not submitted)")
+        msg("EXPERIMENT --ens-w ON: extra rows ens_w_* and ens_so* (not submitted)")
     if args.no_backtest:
         cfg["run_backtest"] = False
     if args.no_plots:
