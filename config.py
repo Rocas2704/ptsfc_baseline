@@ -73,6 +73,12 @@ CFG = dict(
         mv=(4.125, [("rostock", 54.09, 12.10), ("wr_neubrandenburg", 53.60, 13.50)]),
         he=(2.911, [("wr_vogelsberg", 50.50, 9.20)]),
     ),
+    # EXPERIMENT (docs/DECISIONS.md, calibration of the energy intervals): residual size depends on season +
+    # one weather forecast, dict target -> NWP feature, e.g. dict(res_demand="wind_power", demand="hdd"); None = off
+    energy_hetero_scale=None,
+    # EXPERIMENT (docs/DECISIONS.md, multi-model energy regressors): Open-Meteo model ids averaged with equal
+    # weights for the energy regressors; None = nwp_model only (ECMWF IFS)
+    energy_nwp_models=None,
     wind_power_curve=dict(cut_in=3.0, rated=12.0, cut_out=25.0),
     hdd_base=15.0,               # heating degrees = max(hdd_base - temp, 0)
 

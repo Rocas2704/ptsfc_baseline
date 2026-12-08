@@ -54,7 +54,140 @@ Out-of-sample result of this week (filled in later): skill per target
   High wind stays the weak spot: QS 3.27, 50 % coverage 34 % (reference 39 %), 95 % coverage 89 %.
 * **Decision: all three criteria met → proposed for `main` (needs review, CONTRIBUTING.md).** The switch stays off
   until then. Correction: the pre-registered text said 24 points; the config of that commit has 26 (text fixed, points unchanged).
-  Possible follow-up (own experiment): interval width depending on the wind forecast.
+* **Re-scored with the evaluation rule of 2026-12-08 (below):** that rule reached this branch only after the result
+  above was known; same cases, no refit, `stats`/checks of `research/rescore_energy.py`. Primary set (285 cases): QS 2.960 → 2.550
+  (+13.9 %), 95 % CI [0.173, 0.719]; halves +12.2 % / +15.2 %; coverage 95 % 91.2 → 94.0 %; winter (66 cases)
+  +14.9 %, CI [0.324, 0.699]. **All four checks passed, decision unchanged.** Re-running on the merged code gives
+  identical cases.
+
+## Evaluation rule for energy experiments (fixed 2026-12-08, before re-scoring anything)
+
+* **Why:** the course schedule (kick-off slides) has submissions until 2027-02-10, a Christmas break
+  2026-12-23 … 2027-01-06 and no submission whose Fri/Sat targets are holidays. All remaining live
+  targets are ordinary winter days (Dec–Feb). The diagnostic of 2026-12-07 showed that holiday
+  targets dominate the backtest QS of demand and the apparent lower-tail problem – they are noise for
+  decisions about days we actually forecast.
+* **Primary evaluation set (energy):** target days that are not holidays (`is_special_day`) and not in
+  23.12.–06.01. Cases whose *lag* day is a holiday stay in (that can happen live).
+* **Acceptance (per target):** on the primary set as before – gain > 0 with 95 % CI lower bound > 0
+  (4-week block bootstrap), 95 % coverage not worse by > 3 pp, gain positive in both halves – **plus**
+  winter (target month Dec, Jan, Feb, primary set) not significantly worse (winter CI upper bound > 0).
+* **Applies retroactively to every energy experiment, including the accepted v6**, by re-scoring the
+  stored `cases.csv` (`research/rescore_energy.py`, no refit). A decision that flips counts as weak
+  evidence (one more look at the same weeks); a flip to "accepted" needs review like any change, and
+  a failing v6 has to be reported and discussed just the same. Weather experiments are unaffected.
+* **Re-scoring result (2026-12-08, `python research/rescore_energy.py`,
+  `runs/experiments/rescore_2026-12-08.csv`): no decision changes.**
+
+  | experiment | target | gain primary set | 95 % CI (QS units) | winter gain | decision |
+  |---|---|---|---|---|---|
+  | delta vs v5 | res_demand / demand | −9.8 % / −17.3 % | [−0.64, 0.03] / [−0.26, −0.07] | −20 % / −28 % | reject / reject |
+  | **solar_trend (v6) vs v5** | **res_demand** | **+6.5 %** | **[0.068, 0.345]** | +1.7 % (CI ∋ 0) | **accept (v6 holds)** |
+  | solar_trend vs v5 | demand | −2.0 % | [−0.06, 0.02] | −0.5 % | reject |
+  | QR vs v5 | res_demand | −4.8 % | [−0.24, −0.08] | −8 % | reject |
+  | hetero vs v6 | res_demand / demand | +0.4 % / −2.8 % | [−0.04, 0.07] / [−0.06, −0.00] | +0.6 % / −8.6 % | reject / reject |
+  | aci vs v6 | res_demand / demand | −0.9 % / −0.7 % | CI ∋ 0 | +0.9 % / +1.2 % | reject / reject |
+  | hetero+aci vs v6 | res_demand / demand | −0.1 % / −4.0 % | CI ∋ 0 / < 0 | −0.7 % / −7 % | reject / reject |
+  | multimodel vs v6 | res_demand / demand | +0.8 % / +1.6 % | [−0.17, 0.26] / [−0.007, 0.033] | +0.9 % / +2.1 % | reject / reject |
+
+  Without holidays the v6 gain for res_demand is slightly larger (+6.5 % vs +5.9 %), both halves
+  positive, coverage −0.7 pp; in winter it neither helps nor hurts significantly (solar is small
+  then). The closest miss stays multimodel for demand (CI lower bound −0.007).
+
+## Experiment: multi-model weather regressors for the energy model (branch `07.12-Daniel-New-Model-Ideas`)
+
+*Pre-registered 2026-12-07, before any result was computed (the downloads were still running).*
+
+* **Motivation (diagnostics of 2026-12-07, `research/diag_energy_oracle.py`, not candidates):**
+  * Running the energy model with ECMWF at lead 0 (≈ observed weather) instead of the real lead lowers
+    the res_demand QS from 3.223 to 2.939 (−9 %), but not the demand QS (1.180 → 1.199). Better
+    weather input can help res_demand only.
+  * Holiday target days (26.12., Good Friday, 1 May, …) carry ~30 % of the demand QS and create
+    most of the "too many observations below q0.025" (demand 5.6 % → 2.9 % without them,
+    res_demand 6.9 % → 4.7 %). The team does not submit for holidays, so they are noise for decisions.
+* **Hypothesis:** the equal-weight mean of several weather models is a more accurate regressor than
+  ECMWF IFS alone (forecast combination) and lowers the res_demand QS.
+* **Only change:** `cfg["energy_nwp_models"]` = ECMWF IFS + every further Open-Meteo model of
+  `ens_models` whose archive covers ≥ 90 % of the hours 2024-01-01…2026-12-06 for every energy
+  feature at lead days 2 and 3 (inclusion rule fixed before results; models are averaged point by
+  point first, then over the models available at that time). Weights equal, no tuning, no selection
+  by score. The regressor definitions and everything else stay as in `main` (v6).
+* **Reference:** current `main` (v6), same origins.
+* **Evaluation:** 52 Wednesdays, paired, 4-week block bootstrap. **Primary set: target days that are
+  not holidays** (`is_special_day` false), because live targets are never holidays; all days are
+  reported as secondary. Acceptance per target as before (gain > 0 with CI lower bound > 0, 95 %
+  coverage not worse by > 3 pp, gain positive in both halves) on the primary set.
+  res_demand is the target of the hypothesis; demand is evaluated with the same rule but not expected
+  to gain (see diagnostic).
+* **Known risks:** some models have shorter archives or gaps (the mean then mixes model sets over
+  time); 100 m wind is interpolated differently by the models; sixth experiment on the same weeks.
+* **Inclusion (rule applied by the script, `coverage.csv`):** ICON-EU and GFS (≥ 95 % for every
+  feature) → candidate = mean of ECMWF IFS, ICON-EU, GFS. Excluded: ARPEGE and GEM (no / almost no
+  100 m wind), UKMO (no radiation), AIFS (archive 61 %), JMA (no 100 m wind).
+* **Result (2026-12-07, `python research/exp_energy_multimodel.py --offline`, 52 origins; primary set
+  279 non-holiday cases per target; `runs/experiments/energy_multimodel/`):**
+  * **res_demand:** QS 2.957 → 2.932 (+0.8 %), 95 % CI [−0.170, 0.259], wins on 49 % of the Wednesdays;
+    first half −5.0 %, second half +5.4 %; horizons mixed (h36 −14 %, h40 +10 %). Coverage 95 % 91.4 →
+    91.0 %. All days: ±0.0 %.
+  * **demand:** QS 0.879 → 0.866 (+1.6 %), 95 % CI [−0.007, 0.033], wins on 71 % of the Wednesdays,
+    positive in both halves (+1.5 %, +1.7 %); coverage 95 % 92.5 → 91.8 %. CI lower bound < 0.
+* **Decision: rejected for both targets** (CI lower bound not > 0). res_demand: no evidence at all –
+  the oracle ceiling (−9 %) is not reached by averaging models. demand: consistent but small and not
+  significant (and the oracle says weather is not the bottleneck for demand). Code stays on the branch,
+  switched off (`energy_nwp_models=None`); the downloaded ICON-EU/GFS/… energy archives are in `data/`.
+
+## Experiment: calibration of the energy intervals (branch `07.12-Daniel-New-Model-Ideas`)
+
+*Pre-registered 2026-12-07, before any result was computed.*
+
+* **Motivation:** energy intervals are too narrow in winter (95 % coverage 83–85 %, 50 % about 36 %) and
+  their width hardly follows the weather situation: the residual quantiles are one pooled set from the
+  last ~104 same-weekday rows, all seasons mixed.
+* **Candidate A – `hetero` (weather- and season-dependent width):** location-scale residuals. After the
+  v6 mean regression, regress log(|LOO residual| + 0.01·sd) on a small fixed set of scale covariates
+  W = (sin, cos of day of year, wind_power forecast for res_demand / hdd forecast for demand); the
+  standardised residuals e/ŝ give the empirical quantiles, the forecast is μ + ŝ(w_new)·quantile.
+  Fixed specification, no tuning. (Implementation detail added before the run: ŝ(w_new) is clipped to
+  the range of the fitted ŝ_i, so the width is never extrapolated.)
+* **Candidate B – `aci` (adaptive conformal, Gibbs & Candès 2021):** per target and quantile level the
+  nominal level is adjusted after every past case, τ ← τ + γ(τ_nom − 1{y < q}), γ = 0.01, clipped to
+  [0.005, 0.995]; the forecast uses the empirical residual quantile at the adjusted level. Updates use
+  only cases observed before the forecast Wednesday (all six horizons of earlier origins). Warm-up: the
+  26 Wednesdays before the evaluation window. Fixed γ, no tuning.
+* **Candidate C – `hetero+aci`:** both together.
+* **Reference:** current `main` (v6), same origins.
+* **Design and acceptance rule:** as before (52 Wednesdays, paired, 4-week block bootstrap; per target
+  and candidate: gain > 0 with CI lower bound > 0, 95 % coverage not worse by > 3 pp, gain positive in
+  both halves). Winter/summer coverage and quantile hit rates are diagnostics.
+  If several candidates pass, the stateless `hetero` is preferred unless a more complex one beats it in
+  a paired comparison with CI lower bound > 0.
+* **Known risks:** three candidates × two targets on the same 52 weeks (multiple testing – a borderline
+  pass counts as weak evidence); log-|residual| regression on ~100 rows is noisy; ACI with weekly
+  origins has only ~6 updates per week and may react slowly.
+* **Result (2026-12-07, `python research/exp_energy_calibration.py --offline`, 51 scored origins
+  + 26 warm-up, 306 cases per target; `runs/experiments/energy_calibration/`):**
+
+  | target | candidate | QS ref → cand | gain | 95 % CI | cov95 ref → cand | winter cov95 |
+  |---|---|---|---|---|---|---|
+  | res_demand | hetero | 3.223 → 3.220 | +0.1 % | [−0.051, 0.060] | 89.2 → 88.9 % | 86.5 → 93.8 % |
+  | res_demand | aci | 3.223 → 3.242 | −0.6 % | [−0.072, 0.043] | 89.2 → 91.8 % | 86.5 → 91.7 % |
+  | res_demand | hetero+aci | 3.223 → 3.228 | −0.1 % | [−0.084, 0.086] | 89.2 → 91.2 % | 86.5 → 95.8 % |
+  | demand | hetero | 1.180 → 1.210 | −2.5 % | [−0.066, −0.003] | 89.5 → 85.9 % | 82.3 → 70.8 % |
+  | demand | aci | 1.180 → 1.170 | +0.9 % | [−0.023, 0.051] | 89.5 → 90.5 % | 82.3 → 84.4 % |
+  | demand | hetero+aci | 1.180 → 1.213 | −2.7 % | [−0.067, 0.002] | 89.5 → 88.6 % | 82.3 → 78.1 % |
+
+  * res_demand `hetero` does what it should for the *coverage* (wider in winter: mean 95 % width
+    23.2 → 30.8 GW, coverage 86.5 → 93.8 %; narrower in summer) but the quantile score does not move:
+    the score is dominated by the median error, not by the tails.
+  * demand `hetero` is significantly worse (the hdd-based scale makes winter intervals *narrower*).
+  * ACI: no gain; demand second half significantly worse. The adjusted levels drift (res_demand
+    q0.025 → 0.008), i.e. it mainly widens the lower tail.
+  * Diagnostic (reference): share of observations below q0.025 is 6.9 % (res_demand) and 5.6 %
+    (demand) instead of 2.5 %; the upper tail is fine (96.1 %, 95.1 % below q0.975). The miscalibration
+    is a **lower-tail** problem, not a symmetric width problem.
+* **Decision: all candidates rejected** (no CI lower bound > 0). Code stays on the branch, switched off
+  (`energy_hetero_scale=None`); nothing for `main`. Possible follow-up (would be a new experiment):
+  an asymmetric correction of the lower tail only.
 
 ## Experiment: time-varying solar effect (PV build-out) in the energy model (branch `exp/daniel/energy-nwp-delta`)
 

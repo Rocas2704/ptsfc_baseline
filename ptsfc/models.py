@@ -55,7 +55,7 @@ import pandas as pd
 from config import HORIZONS, QCOLS, QUANTILES
 from .data_nwp import nwp_at
 from .ensemble import forecast_ensemble
-from .utils import is_special_day, ols_quantiles, ols_table, wday_u
+from .utils import is_special_day, ols_quantiles, ols_quantiles_scaled, ols_table, wday_u
 
 DAY, H = pd.Timedelta(days=1), pd.Timedelta(hours=1)
 
@@ -83,7 +83,8 @@ def slot_utc(dates, hour):
 
 
 # =================================================================== ENERGY ==
-def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
+def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None, taus=QUANTILES):
+    """taus: quantile levels of the model rows (default QUANTILES; the ACI experiment adjusts them)."""
     day_offset, hour = ENERGY_SLOTS[horizon]
     V = ED.wide[col][hour]                              # one value per day: this target at this hour
     td = fd + day_offset * DAY                          # target day (Friday or Saturday)
@@ -104,14 +105,19 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
 
     tables = {}                                         # coefficient tables, keyed by specification
 
-    def fit(X, x_new, names, spec, min_rows=3):
+    def fit(X, x_new, names, spec, min_rows=3, W=None, w_new=None):
         use = ~np.isnan(x_new)                          # guard: drop a regressor if its value is missing
         ok = ~np.isnan(y) & ~np.isnan(X[:, use]).any(axis=1)
+        if W is not None:                               # EXPERIMENT: scale covariates must exist too
+            ok &= ~np.isnan(W).any(axis=1)
         if ok.sum() < min_rows:
             return None
         if coefs is not None:
             tables[spec] = ols_table(X[ok][:, use], y[ok], [n for n, u in zip(names, use) if u])
-        return ols_quantiles(X[ok][:, use], y[ok], x_new[use], spread=cfg["energy_spread"][col],
+        if W is not None and not np.isnan(w_new).any():
+            return ols_quantiles_scaled(X[ok][:, use], y[ok], x_new[use], W[ok], w_new, taus=taus,
+                                        loo=cfg["residuals"] == "loo")[0]
+        return ols_quantiles(X[ok][:, use], y[ok], x_new[use], spread=cfg["energy_spread"][col], taus=taus,
                              loo=cfg["residuals"] == "loo")[0]
 
     lag_names = ["y_last_day", "y_week_before"]
@@ -136,9 +142,18 @@ def forecast_energy(ED, col, fd, horizon, cfg, Ne=None, live=False, coefs=None):
             Z = np.column_stack([Z, Z[:, j] * years])
             z_new = np.append(z_new, 0.0 if not np.isnan(z_new[j]) else np.nan)
             names.append("nwp_solar_x_trend")
+        W = w_new = None
+        hs = cfg.get("energy_hetero_scale")                       # EXPERIMENT: dict target -> NWP feature
+        if hs and col in hs:
+            # residual size depends on season (sin/cos day of year) and one weather forecast
+            ang = 2 * np.pi / 365.25
+            doy, doy_new = dates.dayofyear.to_numpy(float), float(td.dayofyear)
+            W = np.column_stack([np.sin(ang * doy), np.cos(ang * doy), nwp_at(Ne, hs[col], k, slot_utc(dates, hour))])
+            w_new = np.array([np.sin(ang * doy_new), np.cos(ang * doy_new),
+                              nwp_at(Ne, hs[col], k, slot_utc([td], hour), live=live)[0]])
         if not np.isnan(z_new).all():
             q_nwp = fit(np.column_stack([X, Z]), np.concatenate([x_new, z_new]), lag_names + names,
-                        "lags+nwp", min_rows=MIN_ROWS)
+                        "lags+nwp", min_rows=MIN_ROWS, W=W, w_new=w_new)
 
     # Course benchmark: empirical quantiles of the last 20 values of the same weekday and hour
     hist = V[(V.index <= lcd) & (wday_u(V.index) == wday_u(td))].dropna()
