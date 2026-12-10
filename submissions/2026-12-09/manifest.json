@@ -1,0 +1,622 @@
+{
+  "forecast_date": "2026-12-09T00:00:00",
+  "mode": "final",
+  "note": "",
+  "team": "MonteCarloMafia",
+  "information_cutoff_utc": "2026-12-10T02:12:49.016089+00:00",
+  "latest_observation_utc": {
+    "demand": "2026-12-10T00:00:00+00:00",
+    "res_demand": "2026-12-10T00:00:00+00:00",
+    "temperature": "2026-12-08T23:00:00+00:00",
+    "wind": "2026-12-08T23:00:00+00:00"
+  },
+  "nwp_available": {
+    "station": true,
+    "energy": true,
+    "ens": true
+  },
+  "weather_model_used": {
+    "temperature": "ensemble",
+    "wind": "ensemble"
+  },
+  "energy_model_used": "lags + weather forecast",
+  "git": {
+    "commit": "df3d5ad71e8761d4fbf6cf7bf4f6a64422da67de",
+    "branch": "main",
+    "dirty_files": [
+      "ata/dwd_01420_weather.pkl",
+      "data/nwp_ecmwf_aifs025_single_station_temperature_2m.pkl",
+      "data/nwp_ecmwf_aifs025_single_station_wind_speed_10m.pkl",
+      "data/nwp_ecmwf_ifs025_berlin_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_cologne_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_cottbus_wind_speed_100m.pkl",
+      "data/nwp_ecmwf_ifs025_emden_wind_speed_100m.pkl",
+      "data/nwp_ecmwf_ifs025_frankfurt_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_hamburg_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_hanover_shortwave_radiation.pkl",
+      "data/nwp_ecmwf_ifs025_husum_wind_speed_100m.pkl",
+      "data/nwp_ecmwf_ifs025_leipzig_shortwave_radiation.pkl",
+      "data/nwp_ecmwf_ifs025_magdeburg_wind_speed_100m.pkl",
+      "data/nwp_ecmwf_ifs025_munich_shortwave_radiation.pkl",
+      "data/nwp_ecmwf_ifs025_munich_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_nuremberg_shortwave_radiation.pkl",
+      "data/nwp_ecmwf_ifs025_rostock_wind_speed_100m.pkl",
+      "data/nwp_ecmwf_ifs025_station_temperature_2m.pkl",
+      "data/nwp_ecmwf_ifs025_station_wind_direction_10m.pkl",
+      "data/nwp_ecmwf_ifs025_station_wind_speed_10m.pkl",
+      "data/nwp_ecmwf_ifs025_stuttgart_shortwave_radiation.pkl",
+      "data/nwp_gem_global_station_temperature_2m.pkl",
+      "data/nwp_gem_global_station_wind_speed_10m.pkl",
+      "data/nwp_gfs_global_station_temperature_2m.pkl",
+      "data/nwp_gfs_global_station_wind_speed_10m.pkl",
+      "data/nwp_icon_eu_station_temperature_2m.pkl",
+      "data/nwp_icon_eu_station_wind_speed_10m.pkl",
+      "data/nwp_jma_gsm_station_temperature_2m.pkl",
+      "data/nwp_jma_gsm_station_wind_speed_10m.pkl",
+      "data/nwp_meteofrance_arpege_europe_station_temperature_2m.pkl",
+      "data/nwp_meteofrance_arpege_europe_station_wind_speed_10m.pkl",
+      "data/nwp_ukmo_global_deterministic_10km_station_temperature_2m.pkl",
+      "data/nwp_ukmo_global_deterministic_10km_station_wind_speed_10m.pkl",
+      "data/smard_410_hour.pkl",
+      "data/smard_4359_hour.pkl"
+    ],
+    "user": "rodrigocastilla"
+  },
+  "command_line": null,
+  "config": {
+    "team_name": "MonteCarloMafia",
+    "forecast_date": "2026-12-09",
+    "offline": false,
+    "dir_data": "data",
+    "dir_output": "runs",
+    "dir_archive": "submissions",
+    "r_check_script": "check_submission.R",
+    "make_plots": false,
+    "run_backtest": false,
+    "backtest_weeks": 52,
+    "backtest_weather_daily": true,
+    "residuals": "loo",
+    "energy_source": "api",
+    "energy_csv_path": null,
+    "energy_csv_cols": {
+      "demand": 3,
+      "res_demand": 6
+    },
+    "smard_filters": {
+      "demand": 410,
+      "res_demand": 4359
+    },
+    "smard_resolution": "hour",
+    "energy_start_date": "2020-01-01",
+    "energy_train_weeks": 104,
+    "energy_spread": {
+      "demand": 1.0,
+      "res_demand": 1.0
+    },
+    "energy_use_nwp": true,
+    "energy_nwp_features": {
+      "demand": [
+        "temp",
+        "hdd",
+        "solar"
+      ],
+      "res_demand": [
+        "wind_power",
+        "solar",
+        "temp",
+        "hdd"
+      ]
+    },
+    "energy_nwp_points": {
+      "wind": [
+        [
+          "husum",
+          54.48,
+          9.05
+        ],
+        [
+          "emden",
+          53.37,
+          7.21
+        ],
+        [
+          "rostock",
+          54.09,
+          12.1
+        ],
+        [
+          "magdeburg",
+          52.13,
+          11.62
+        ],
+        [
+          "cottbus",
+          51.76,
+          14.33
+        ]
+      ],
+      "solar": [
+        [
+          "munich",
+          48.14,
+          11.58
+        ],
+        [
+          "stuttgart",
+          48.78,
+          9.18
+        ],
+        [
+          "nuremberg",
+          49.45,
+          11.08
+        ],
+        [
+          "leipzig",
+          51.34,
+          12.37
+        ],
+        [
+          "hanover",
+          52.37,
+          9.73
+        ]
+      ],
+      "load": [
+        [
+          "berlin",
+          52.52,
+          13.4
+        ],
+        [
+          "hamburg",
+          53.55,
+          9.99
+        ],
+        [
+          "cologne",
+          50.94,
+          6.96
+        ],
+        [
+          "munich",
+          48.14,
+          11.58
+        ],
+        [
+          "frankfurt",
+          50.11,
+          8.68
+        ]
+      ]
+    },
+    "energy_nwp_delta": false,
+    "energy_solar_trend": [
+      "res_demand"
+    ],
+    "energy_wind_regions_on": true,
+    "energy_wind_min_share": 0.8,
+    "energy_wind_regions": {
+      "north_sea": [
+        8.987,
+        [
+          [
+            "wr_borkum",
+            54.0,
+            6.5
+          ],
+          [
+            "wr_helgoland",
+            54.45,
+            7.7
+          ],
+          [
+            "wr_sylt",
+            55.0,
+            7.2
+          ]
+        ]
+      ],
+      "baltic_sea": [
+        1.831,
+        [
+          [
+            "wr_arkona",
+            54.8,
+            14.1
+          ]
+        ]
+      ],
+      "ni_hb": [
+        14.513,
+        [
+          [
+            "emden",
+            53.37,
+            7.21
+          ],
+          [
+            "wr_cuxhaven",
+            53.7,
+            8.8
+          ],
+          [
+            "wr_nienburg",
+            52.6,
+            9.2
+          ]
+        ]
+      ],
+      "sh_hh": [
+        10.094,
+        [
+          [
+            "husum",
+            54.48,
+            9.05
+          ],
+          [
+            "wr_heide",
+            54.1,
+            9.0
+          ],
+          [
+            "wr_fehmarn",
+            54.4,
+            11.1
+          ]
+        ]
+      ],
+      "bb_be": [
+        9.661,
+        [
+          [
+            "cottbus",
+            51.76,
+            14.33
+          ],
+          [
+            "wr_prenzlau",
+            53.3,
+            13.9
+          ],
+          [
+            "wr_jueterbog",
+            52.0,
+            13.1
+          ]
+        ]
+      ],
+      "nw": [
+        9.563,
+        [
+          [
+            "wr_paderborn",
+            51.6,
+            8.8
+          ],
+          [
+            "wr_borken",
+            51.9,
+            6.9
+          ],
+          [
+            "wr_eifel",
+            50.7,
+            6.4
+          ]
+        ]
+      ],
+      "st_sn_th": [
+        9.048,
+        [
+          [
+            "magdeburg",
+            52.13,
+            11.62
+          ],
+          [
+            "wr_halle",
+            51.4,
+            11.9
+          ],
+          [
+            "wr_erfurt",
+            51.1,
+            11.0
+          ]
+        ]
+      ],
+      "by_bw": [
+        5.062,
+        [
+          [
+            "wr_ansbach",
+            49.4,
+            10.4
+          ],
+          [
+            "wr_ostalb",
+            48.9,
+            10.0
+          ]
+        ]
+      ],
+      "rp_sl": [
+        4.973,
+        [
+          [
+            "wr_hunsrueck",
+            50.0,
+            7.4
+          ],
+          [
+            "wr_alzey",
+            49.75,
+            8.1
+          ]
+        ]
+      ],
+      "mv": [
+        4.125,
+        [
+          [
+            "rostock",
+            54.09,
+            12.1
+          ],
+          [
+            "wr_neubrandenburg",
+            53.6,
+            13.5
+          ]
+        ]
+      ],
+      "he": [
+        2.911,
+        [
+          [
+            "wr_vogelsberg",
+            50.5,
+            9.2
+          ]
+        ]
+      ]
+    },
+    "energy_hetero_scale": null,
+    "energy_nwp_models": null,
+    "wind_power_curve": {
+      "cut_in": 3.0,
+      "rated": 12.0,
+      "cut_out": 25.0
+    },
+    "hdd_base": 15.0,
+    "dwd_station_id": 1420,
+    "station_lat": 50.0259,
+    "station_lon": 8.5213,
+    "weather_train_years": 10,
+    "weather_season_days": 30,
+    "weather_spread": {
+      "temperature": 1.0,
+      "wind": 1.0
+    },
+    "weather_method": "ensemble",
+    "weather_enhanced_variant": "lag2",
+    "wind_sqrt": true,
+    "mos_window_days": 60,
+    "mos_season_days": 30,
+    "mos_min_rows": 60,
+    "ens_models": [
+      "ecmwf_ifs025",
+      "ecmwf_aifs025_single",
+      "icon_eu",
+      "gfs_global",
+      "meteofrance_arpege_europe",
+      "ukmo_global_deterministic_10km",
+      "gem_global",
+      "jma_gsm"
+    ],
+    "ens_lagged": true,
+    "ens_window_days": {
+      "temperature": 30,
+      "wind": 90
+    },
+    "ens_season_days": 45,
+    "ens_min_rows": 120,
+    "ens_min_models": 2,
+    "ens_min_coverage": 0.6,
+    "ens_ridge": 0.05,
+    "ens_dist": "normal",
+    "ens_obs_lag": false,
+    "ens_compare_equal": true,
+    "ens_covariates": {
+      "temperature": {
+        "mean": [
+          "wind_fc",
+          "obs_lag"
+        ],
+        "var": []
+      },
+      "wind": {
+        "mean": [
+          "wdir_u",
+          "wdir_v"
+        ],
+        "var": []
+      }
+    },
+    "ens_cov_ridge": 0.3,
+    "ens_err_days": 3,
+    "ens_cov_download": {
+      "cloud": "cloud_cover",
+      "sw": "shortwave_radiation",
+      "dew": "dew_point_2m",
+      "wdir": "wind_direction_10m"
+    },
+    "ens_compare_v3": {
+      "vars": [
+        "temperature",
+        "wind"
+      ],
+      "cfg": {
+        "ens_window_days": 90,
+        "ens_covariates": {}
+      }
+    },
+    "nwp_enabled": true,
+    "nwp_url": "https://previous-runs-api.open-meteo.com/v1/forecast",
+    "nwp_model": "ecmwf_ifs025",
+    "nwp_start_date": "2024-01-01",
+    "nwp_max_lead_day": 3,
+    "nwp_chunk_days": 90,
+    "nwp_refresh_days": 7,
+    "nwp_pause_s": 0.3,
+    "comparisons": [
+      [
+        "demand",
+        "lagonly",
+        "model"
+      ],
+      [
+        "res_demand",
+        "lagonly",
+        "model"
+      ],
+      [
+        "temperature",
+        "enhanced",
+        "model"
+      ],
+      [
+        "temperature",
+        "mos",
+        "model"
+      ],
+      [
+        "temperature",
+        "ens_eq",
+        "model"
+      ],
+      [
+        "temperature",
+        "ens_v3",
+        "model"
+      ],
+      [
+        "wind",
+        "enhanced",
+        "model"
+      ],
+      [
+        "wind",
+        "mos",
+        "model"
+      ],
+      [
+        "wind",
+        "ens_eq",
+        "model"
+      ],
+      [
+        "wind",
+        "ens_v3",
+        "model"
+      ]
+    ],
+    "bootstrap_block_days": 28,
+    "bootstrap_n": 2000,
+    "drop_holidays_from_training": true
+  },
+  "data_sha256": {
+    "dwd_01420_weather.pkl": "18d0c904c4045302896c82d1c547915641985da69c1a14868cdc3a9f2aadb075",
+    "dwd_hist_FF_01420.pkl": "a9f450207a4d012d414bea8bf1be474961812dc2b5a1c554b11b7e829b352117",
+    "dwd_hist_TU_01420.pkl": "8279efd810b78d533f58eb5cba709510440e2a5101092831841f65975b56e7da",
+    "nwp_ecmwf_aifs025_single_station_temperature_2m.pkl": "0a26edb58cf4d1124a35826af8acfa46035dfa417f744c2bd1bb134c8425e4d0",
+    "nwp_ecmwf_aifs025_single_station_wind_speed_10m.pkl": "0622361d9d334cbd271746ad1164656ba1390f7ce261a51345862fe8d77d7a22",
+    "nwp_ecmwf_ifs025_berlin_temperature_2m.pkl": "77525ae4255b9e67a39ea28a554ebe75780d3adbbe04ff9c32fba23ebde3efcc",
+    "nwp_ecmwf_ifs025_cologne_temperature_2m.pkl": "72045297d43f8cd53d9a44babf0887997824c1618d5e400f4840c29cee45ea8b",
+    "nwp_ecmwf_ifs025_cottbus_wind_speed_100m.pkl": "069da143ee42cbcdee547fac78eb163a1c63fa49e184bd23e4e3104ed69ad29e",
+    "nwp_ecmwf_ifs025_emden_wind_speed_100m.pkl": "672126a81d8ae2d7f3f2f767e673a2435f67f0732de967fb77afbcce43aecec1",
+    "nwp_ecmwf_ifs025_ensemble_mean_station_temperature_2m.pkl": "b908562b1ccf75430e3ed0f460b1f32b20dbd931aa04d8c7c2c72c1984bdb174",
+    "nwp_ecmwf_ifs025_ensemble_mean_station_temperature_2m_spread.pkl": "1ec4d26b250d484a4a9dca44c67b329440f97a28fd516bbed23122164bb9d0d4",
+    "nwp_ecmwf_ifs025_ensemble_mean_station_wind_speed_10m.pkl": "d62823fa84d1949078d3b7fa63bda071d28f2cca4563ca95d65d7d8ed61ffad8",
+    "nwp_ecmwf_ifs025_ensemble_mean_station_wind_speed_10m_spread.pkl": "be504fbcb3b128f103fd23490b08b1c1a8a778dba10fd6c95711a75277e52ea4",
+    "nwp_ecmwf_ifs025_frankfurt_temperature_2m.pkl": "656d5060c993c9f8f31bcaaf0b43a8bd006a18318c7869ee2594bdcd6ddae578",
+    "nwp_ecmwf_ifs025_hamburg_temperature_2m.pkl": "7704d0faf507b02e394d805f6b9d06f43321045bfbeda4dc44686ecbd3955cca",
+    "nwp_ecmwf_ifs025_hanover_shortwave_radiation.pkl": "daf71ea6ab6d9168a9566de52be80a833bed39cf2f7ef9b66799cd6952ca2de0",
+    "nwp_ecmwf_ifs025_husum_wind_speed_100m.pkl": "3d15802c20ef5a8a47f29d40833a3deb1375d2c3628f5bca120dbe5559456c4a",
+    "nwp_ecmwf_ifs025_leipzig_shortwave_radiation.pkl": "02760b7557782bd9c085f5238bf1022d17362594bf9f1c3c4db7a625d0035ab4",
+    "nwp_ecmwf_ifs025_load_berlin_temperature_2m.pkl": "ccaa0800c87c79ea6bd5b728ffd31e6537fa96b10203c501bc1064e077ccfe1e",
+    "nwp_ecmwf_ifs025_load_cologne_temperature_2m.pkl": "6ca21fa8af504868dafbc49f8cd58bc6a1ca9a5373de90d41c84ff59e6e7b25e",
+    "nwp_ecmwf_ifs025_load_frankfurt_temperature_2m.pkl": "d158ce93305b48595e3416ff26d4d00c195b6816fa9d9b330287f96b648f9650",
+    "nwp_ecmwf_ifs025_load_hamburg_temperature_2m.pkl": "2b81bdf5b7ce855bd8bf6efa89d8a591d8e50c167886b2812679c833350f5d30",
+    "nwp_ecmwf_ifs025_load_munich_temperature_2m.pkl": "afc821a3606e4290954482735475c68c78aa8991c028b7928fe28eec779b59b7",
+    "nwp_ecmwf_ifs025_load_stuttgart_temperature_2m.pkl": "dc27483e6948cce2990ff2db0fc35eac9ba0cf1d433fc42bcce81aee55506d4c",
+    "nwp_ecmwf_ifs025_magdeburg_wind_speed_100m.pkl": "d2e006a577da85cce224104ee7882d6df4f82c32b3039522068ffb6d02fc8154",
+    "nwp_ecmwf_ifs025_munich_shortwave_radiation.pkl": "0c591c285d8889a28d1c789f7f6b61a508116cbc5b4f469e081cd2d3e99eaf9a",
+    "nwp_ecmwf_ifs025_munich_temperature_2m.pkl": "e5e98c8ec173cb66778b2ecbeaaf006d7ec375ae28d55744bb8b94ddfb5be089",
+    "nwp_ecmwf_ifs025_nuremberg_shortwave_radiation.pkl": "0fc5e698f5ef8a303a428baddaa3210273c3746ec6d6d701fe2ac3c432e53a99",
+    "nwp_ecmwf_ifs025_rostock_wind_speed_100m.pkl": "90aa11c2c7864cef9c719a33ef4a75530609cd83d31b569815d0ba6497d648db",
+    "nwp_ecmwf_ifs025_solar_bb_shortwave_radiation.pkl": "07ed52069fda2083c5f5eb1db3740858c34baca4063ed6e8b5276130d003e267",
+    "nwp_ecmwf_ifs025_solar_bw_shortwave_radiation.pkl": "ff5a5aef882954b65ac864f702727d3b77d2207649475ea3b0d30dc488853522",
+    "nwp_ecmwf_ifs025_solar_by_shortwave_radiation.pkl": "c9ab8be07e561a341df1289af58f331f41a89d4ce67dce5e4efeac1b92c1d5cb",
+    "nwp_ecmwf_ifs025_solar_ni_shortwave_radiation.pkl": "421a597ef059988e290d9b638a2b534c395b7ce5dd137a765ed8cbfa80f38ee0",
+    "nwp_ecmwf_ifs025_solar_nrw_shortwave_radiation.pkl": "a294f1ce03566f98663c2000bb27a5ac027a8c3d531593371b574076c6b665d3",
+    "nwp_ecmwf_ifs025_station_cloud_cover.pkl": "420f13881c36fbd47b86e02d99ddae146de135b8b8a3b84ddb36a4a294f3d9a6",
+    "nwp_ecmwf_ifs025_station_temperature_2m.pkl": "40dd1c6cad92789d35af3b6eae79a735f423b73fb38764189adc42202c01ab1c",
+    "nwp_ecmwf_ifs025_station_wind_direction_10m.pkl": "552b9dbb28e754c0272281e5871a30a4ee8f256c043cbffdcd32666c257c2306",
+    "nwp_ecmwf_ifs025_station_wind_speed_10m.pkl": "3981188069e52aea6010972bc22058841f88763aa9851ca9649ce867d3c980f4",
+    "nwp_ecmwf_ifs025_stuttgart_shortwave_radiation.pkl": "2b0006ab057a896956e5eb72c551bd3627e34bdda4381cab4269266cfc098dd8",
+    "nwp_ecmwf_ifs025_wind_bb_wind_speed_100m.pkl": "2e3d30088bf526793f9f19c04e3cd9eca1cc364a980aefc0223d5e8522568a62",
+    "nwp_ecmwf_ifs025_wind_mv_wind_speed_100m.pkl": "cf9f3119773713efed0443006e396f8efae139a486d7a0fb1235973adfe60bdf",
+    "nwp_ecmwf_ifs025_wind_ni_wind_speed_100m.pkl": "9f0d8ce3fd7d53da2be98fd23debc0090ec3f090de15d9f3c9021e3653a62f09",
+    "nwp_ecmwf_ifs025_wind_offshore_wind_speed_100m.pkl": "258e715fc6799041b57d7f895edf527bca7e025228fca60f408251b716860e6a",
+    "nwp_ecmwf_ifs025_wind_sh_wind_speed_100m.pkl": "751995883403ffd5fd25cad28444f45c572d5c2a4ae2411ed3a0599a86bc8128",
+    "nwp_ecmwf_ifs025_wr_alzey_wind_speed_100m.pkl": "f461cfdd5bc99bf13989954817c1fce0c4520ceba17907d9bf4e7823e82e9cc3",
+    "nwp_ecmwf_ifs025_wr_ansbach_wind_speed_100m.pkl": "9c54c57bee27c6db83e3d23f9cdcee33f3130980209aa34ef9ebefffd022e062",
+    "nwp_ecmwf_ifs025_wr_arkona_wind_speed_100m.pkl": "8469f677bfba867beabb476392163dabbcc53c9c0099b97e0ba7eea833114ab7",
+    "nwp_ecmwf_ifs025_wr_borken_wind_speed_100m.pkl": "5a93369be29c2cd2ba7b1cb20df73226d7a899233da458f15aeef6fecfdc4a64",
+    "nwp_ecmwf_ifs025_wr_borkum_wind_speed_100m.pkl": "4863106dfdb8746d8c84cbc3534ae764ebcbfb7fad89a60813f22b203b9ea126",
+    "nwp_ecmwf_ifs025_wr_cuxhaven_wind_speed_100m.pkl": "b4d36d9ecc8044af01aa6d40e65af02bfef019ae952867f1b0b9be4567e2d00d",
+    "nwp_ecmwf_ifs025_wr_eifel_wind_speed_100m.pkl": "2a5cf958f3b65af18b3dcf7294624bfe38c7f38ed9781c68c0a0be70e0f4d35c",
+    "nwp_ecmwf_ifs025_wr_erfurt_wind_speed_100m.pkl": "5657ad6b5a3988fd6a3a8f9ab662ad408f8fc8712fbfb9ccb5e0081dad6b440d",
+    "nwp_ecmwf_ifs025_wr_fehmarn_wind_speed_100m.pkl": "6a7dc152c926eefc9e0d5142b0704437f92570cc434e8a5e7f1207dad67b64b3",
+    "nwp_ecmwf_ifs025_wr_halle_wind_speed_100m.pkl": "ad38118785341ffef1ab2985efa29fd4df53deae21369f1a2981b060b46ff0ac",
+    "nwp_ecmwf_ifs025_wr_heide_wind_speed_100m.pkl": "2d2310ca77a05a38b0e64b77e91707a9cfcfad0a197d2f477b3e7746f0d0ec1c",
+    "nwp_ecmwf_ifs025_wr_helgoland_wind_speed_100m.pkl": "6df5b1c195a5a3ead548dc885128da1d0e7ac472a7b47cc33f1ddbae1db97b8f",
+    "nwp_ecmwf_ifs025_wr_hunsrueck_wind_speed_100m.pkl": "27ad0bfb4fadc798f356a1dd4b75a78f5dd19c15873819c5d7ba1812ea268b99",
+    "nwp_ecmwf_ifs025_wr_jueterbog_wind_speed_100m.pkl": "353bc39ddeeb7fd37b5b24db74843299eaf1db8540575531279a85e4f6942cf7",
+    "nwp_ecmwf_ifs025_wr_neubrandenburg_wind_speed_100m.pkl": "09a402b0c7194de07cc80716ce3ea7d5635d1e5fb71c83bd2ed5957dfb078d77",
+    "nwp_ecmwf_ifs025_wr_nienburg_wind_speed_100m.pkl": "f49a44f3f7d20b52caf08220afdc27cb098d6b7f8365913de675a47b4684731c",
+    "nwp_ecmwf_ifs025_wr_ostalb_wind_speed_100m.pkl": "c4e96d242fb00a35265080c11ec5ea0450d6251f02f8a296b8f15d6d7f62af83",
+    "nwp_ecmwf_ifs025_wr_paderborn_wind_speed_100m.pkl": "0f1f8bbe45a31c107618209de004e11638749cd80035ad0f81352f31c40d57db",
+    "nwp_ecmwf_ifs025_wr_prenzlau_wind_speed_100m.pkl": "7a50237e8e7a575e2c2518ab2aaceea4c2f6cf40c8a8b0564840cde2ede4f04e",
+    "nwp_ecmwf_ifs025_wr_sylt_wind_speed_100m.pkl": "b199c1e516963492d0280301eb5b9e8f919e70d4b01981a89ff86699550d6e4d",
+    "nwp_ecmwf_ifs025_wr_vogelsberg_wind_speed_100m.pkl": "441f93d156c8d8e19b9c9dc9397662d645b5a2ba12d605656b3f05201e3c0f48",
+    "nwp_gem_global_station_temperature_2m.pkl": "69bb54ff3ce7dff9d09af3b3f19551c4b2af766b9a734334d733231366fdcb8d",
+    "nwp_gem_global_station_wind_speed_10m.pkl": "f171fbf6fe0acde7a36f7e9957cd924db0ddcc357f9775362cb8118d94f5bf0a",
+    "nwp_gfs_global_station_temperature_2m.pkl": "b09ee36e5782050118c26f276862f32f531b570c31cb0f627b05ceb8474b80c1",
+    "nwp_gfs_global_station_wind_speed_10m.pkl": "9f57336f8a7c910d5afd23ba4884d5c9ebfe0470a89d7c0a3a184c7cb58035e2",
+    "nwp_icon_eu_station_temperature_2m.pkl": "f3271bec4e8988256b589a68db545124eb9f06d0adf5b6ab2df10edd21cde176",
+    "nwp_icon_eu_station_wind_speed_10m.pkl": "60690926a810747150e245fdf0c2dc97d3180786c7ff524f4ad0bc54d5a4a82a",
+    "nwp_jma_gsm_station_temperature_2m.pkl": "26690578923ee60409bc1a445b301205f6484871816050de9aa5b26e9126b0b6",
+    "nwp_jma_gsm_station_wind_speed_10m.pkl": "fbcf6f94bc77496b750b665935fa2b4d1ac1a8e95212f9d9ae53571d26adee2f",
+    "nwp_meteofrance_arpege_europe_station_temperature_2m.pkl": "a30be7858fae1cae979df97605783650c4cb1d9c4e098a409cfcd780d6a52993",
+    "nwp_meteofrance_arpege_europe_station_wind_speed_10m.pkl": "c5a0d88eabda3739d7ff93f99acccc7af3580bac4f82d31151311b186b5dfcef",
+    "nwp_ukmo_global_deterministic_10km_station_temperature_2m.pkl": "9daaea26645438405533cd3d07fb6faf7da35b92b4c2f2718ddf68dabac97bf1",
+    "nwp_ukmo_global_deterministic_10km_station_wind_speed_10m.pkl": "cbee202915aa6ef59dca2434ec1afb8572b8f96e87406388cd13b996514ce845",
+    "smard_410_hour.pkl": "038a986e3ab07eaad5e63078a1ab618e65d8db1981b81108e382516ebae80d3f",
+    "smard_4359_hour.pkl": "3c6a3ba321b2a3f97ce3023796f5a4536cda7df1116466e260366cc6038f0c9e"
+  },
+  "versions": {
+    "python": "3.11.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "numpy": "2.4.6",
+    "pandas": "3.1.0",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2",
+    "requests": "2.34.2"
+  },
+  "submission_sha256": "b198770f65e8f54e1cb54f1d7a498b245a7d7ceb60f10188d85ebff6c536ec7a",
+  "run_dir": "runs/2026-12-09/20261210T021249Z_rodrigocastilla"
+}
